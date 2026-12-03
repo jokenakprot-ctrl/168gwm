@@ -1,242 +1,328 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GWM 168 Dashboard v2.0</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<html lang="th"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GWM 168 · Sales Dashboard</title><meta name="theme-color" content="#ffffff">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-:root{--pr:#e61f18;--tx:#1d1d1f;--mu:#6e6e73;--bd:#e5e5ea;--bg:#f5f5f7;--ok:#1f8a4c;--wn:#b26a00;--ln:#0b6bcb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Noto Sans Thai",Sarabun,Tahoma,sans-serif}
-header{background:#fff;border-bottom:3px solid var(--pr);padding:8px 20px 0;position:sticky;top:0;z-index:5}
-.hr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header h1{margin:0;font-size:18px}header h1 small{font-weight:400;color:var(--mu);font-size:12px;margin-left:6px}.sp{flex:1}
-.btn{border:1px solid var(--bd);background:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}.btn.p{background:var(--pr);color:#fff;border-color:var(--pr)}.btn:hover{filter:brightness(.97)}
-#tabs{display:flex;gap:2px;overflow-x:auto;margin-top:6px}#tabs button{border:0;background:none;padding:8px 14px;font:inherit;font-weight:600;color:var(--mu);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}#tabs button.on{color:var(--pr);border-color:var(--pr)}
-.fb{background:#fff;border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.fb label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:2px}.fb input,.fb select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--bd);border-radius:6px;min-width:110px;max-width:190px;color:var(--tx);background:#fff}
-.fb .ck{flex-direction:row;align-items:center;gap:6px;color:var(--tx);padding-bottom:6px}.fb .ck input{min-width:0}
-#chips{padding:8px 20px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.chip{background:#fff;border:1px solid var(--pr);color:var(--pr);border-radius:14px;padding:2px 10px;font-size:12px;cursor:pointer}.chip:hover{background:#fff4f3}
-main{padding:12px 20px 30px;max-width:1440px;margin:0 auto}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
-.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}.card h2{margin:0 0 10px;font-size:15px;display:flex;gap:8px;align-items:center}.card h2 .mu{font-weight:400;font-size:12px}
-.k{margin:0}.k .l{color:var(--mu);font-size:12px}.k .v{font-size:24px;font-weight:700;margin:2px 0;white-space:nowrap}.k .s{color:var(--mu);font-size:12px}.k.hi{border-left:5px solid var(--pr)}
-.dl{font-size:12px;font-weight:600}.dl.g{color:var(--ok)}.dl.b{color:var(--pr)}.dl.z{color:var(--mu)}
-.g2{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.g2e{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1000px){.g2,.g2e{grid-template-columns:1fr}}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--mu);font-weight:600;border-bottom:1px solid var(--bd);padding:6px 8px;white-space:nowrap}td{padding:6px 8px;border-bottom:1px solid #f0f0f3;white-space:nowrap}
-th.so{cursor:pointer;user-select:none}th.so:hover{color:var(--tx)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-tr.c{cursor:pointer}tr.c:hover td{background:#fafafa}tr.sel td{background:#fff4f3!important}tr.sel td:first-child{box-shadow:inset 4px 0 var(--pr)}
-.hot{color:#b3140f;font-weight:700}.cb{display:flex;gap:8px;align-items:center;justify-content:flex-end}.bar{height:7px;background:#f0f0f3;border-radius:4px;overflow:hidden;width:70px}.bar i{display:block;height:100%;background:var(--pr)}
-.mu{color:var(--mu)}.note{background:#fff8e6;border:1px solid #f1dca0;color:#6b4a00;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13px}
-.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:#eee;margin-left:4px;font-weight:600}.pill.r{background:#ffe3e1;color:#b3140f}.pill.o{background:#fff1d6;color:#8a5a00}
-.lg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-top:4px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}.rule{cursor:pointer}.rule.on{border-color:var(--pr);box-shadow:0 0 0 2px #ffd6d3}
-#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20}#login form{background:#fff;border:1px solid var(--bd);border-top:4px solid var(--pr);border-radius:12px;padding:24px;width:320px;display:flex;flex-direction:column;gap:10px}
-#login input{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:8px}#msg{color:var(--pr);min-height:20px;font-size:13px}.hidden{display:none!important}
-.empty{padding:36px;text-align:center;color:var(--mu)}
-@media print{header .btn,.fb,#tabs,#chips .chip{display:none}header{position:static}.card{break-inside:avoid}}
+/* ===== v3 · Soft UI ===== */
+:root{
+ --bg:#f5f6fa;--card:#ffffff;--ink:#1f2433;--mute:#7b8194;--line:#eceef3;--soft:#f3f4f8;
+ --red:#ef4444;--redh:#dc2626;--redbg:#fef2f2;
+ --bk:#a5b4fc;--bkd:#6366f1;--green:#10b981;--greenbg:#ecfdf5;--tgt:#f59e0b;--tgtbg:#fffbeb;--blue:#6366f1;--blubg:#eef2ff;
+ --bar:#eef0f5;--dlv:#0d9488;--dlvbg:#f0fdfa;--slate:#a5b4fc;--hdr:#ffffff;--shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);--r:16px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#0f1117;--card:#181b23;--ink:#eef0f5;--mute:#9aa1b2;--line:#262a35;--soft:#1f2330;--redbg:#3a1d1f;
+ --bk:#818cf8;--greenbg:#11302a;--tgtbg:#3a2e12;--blubg:#232849;--bar:#262a35;--dlv:#2dd4bf;--dlvbg:#123230;--slate:#818cf8;--hdr:#181b23;--shadow:0 1px 2px #0006}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Noto Sans Thai",Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+/* header */
+header{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 24px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--hdr) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.mk{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;padding:6px 11px;font-size:15px;letter-spacing:1px;border-radius:10px;box-shadow:0 4px 12px #ef444440}
+.bt{display:flex;flex-direction:column;line-height:1.25}.bt b{font-size:15px;font-weight:700}.bt span{font-size:11px;color:var(--mute);letter-spacing:.4px}
+nav{display:flex;gap:4px;overflow-x:auto;background:var(--soft);padding:4px;border-radius:12px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;color:var(--mute);padding:7px 14px;border-radius:9px;cursor:pointer;font:500 14px "Noto Sans Thai",sans-serif;white-space:nowrap;transition:.15s}
+nav button:hover{color:var(--ink)}nav button.on{background:var(--card);color:var(--red);box-shadow:var(--shadow);font-weight:600}
+.sp{flex:1}header small{color:var(--mute);font-size:12px;background:var(--soft);padding:4px 10px;border-radius:99px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:10px;cursor:pointer;font:500 14px "Noto Sans Thai",sans-serif;transition:.15s}
+.btn:hover{border-color:var(--mute)}.btn.p{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 12px #ef444433}.btn.p:hover{background:var(--redh)}
+main{max-width:1240px;margin:0 auto;padding:22px 24px}
+/* filters */
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px;background:var(--card);padding:14px;border-radius:var(--r);box-shadow:var(--shadow)}
+label.f{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
+select,input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:var(--soft);color:var(--ink);outline:none;transition:.15s}
+select:focus,input:focus{border-color:var(--bkd);background:var(--card)}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.pre button,.seg button{border:0;background:var(--card);color:var(--mute);padding:6px 14px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer;box-shadow:var(--shadow)}
+.pre button:hover{color:var(--ink)}
+.seg{display:flex;gap:2px;background:var(--soft);padding:3px;border-radius:99px}.seg button{box-shadow:none;background:none;padding:4px 12px}.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;min-height:26px;align-items:center}
+.chip{background:var(--redbg);color:var(--red);padding:3px 12px;border-radius:99px;font-size:13px;cursor:pointer;font-weight:500}.chip.all{background:none;color:var(--mute);border:1px dashed var(--mute)}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:.15s}
+.kpi .l{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.kpi .l::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--bkd)}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.4px;margin-top:2px}.kpi .s{font-size:12px;color:var(--mute)}
+.kpi .v.r{color:var(--red)}.kpi .v.d{color:var(--dlv)}.kpi:has(.v.d) .l::before{background:var(--dlv)}.kpi .v.g{color:var(--green)}.kpi .v.a{color:var(--tgt)}
+.kpi:has(.v.r) .l::before{background:var(--red)}.kpi:has(.v.g) .l::before{background:var(--green)}.kpi:has(.v.a) .l::before{background:var(--tgt)}
+.kpi .spk{position:absolute;right:12px;bottom:12px;width:90px;height:34px;opacity:.9}
+.prog{height:8px;background:var(--bar);margin-top:8px;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--tgt),#fbbf24)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);padding:18px 20px;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;min-width:0;margin-bottom:14px}.grid .card{margin:0}
+.card h3{margin:0 0 6px;font-size:15px;font-weight:600}.hint{font-size:12px;color:var(--mute);margin:0 0 8px}
+.big2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}.big2 .card{margin:0}
+@media(max-width:820px){.big2{grid-template-columns:1fr}}
+.ins{display:flex;gap:10px;align-items:flex-start;background:var(--tgtbg);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.ins::before{content:"💡";font-size:15px}
+/* horizontal bars */
+.bar{display:grid;grid-template-columns:minmax(80px,140px) 1fr 96px;gap:10px;align-items:center;font-size:13px;margin:4px 0;padding:4px 6px;border-radius:8px}
+.bar .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .t{height:10px;background:var(--bar);border-radius:99px;overflow:hidden}
+.bar .t>div{display:flex;height:100%;border-radius:99px;overflow:hidden}.bar .n{text-align:right;color:var(--mute)}
+/* bullet (team) */
+.bl{padding:8px 6px;border-radius:10px}.bl+.bl{border-top:1px solid var(--line)}
+.bl .hd{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;gap:8px}.bl .hd b{font-weight:600}
+.bl .tr{position:relative;height:12px;background:var(--bar);border-radius:99px}
+.bl .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.bl .tr u{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--tgt)}
+/* legend / table */
+.lg,.lgd{font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.lg i,.lgd i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;vertical-align:-1px}
+.tw{overflow:auto;max-height:420px;border-radius:10px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th,td{padding:9px 10px;text-align:left;white-space:nowrap}td{border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;position:sticky;top:0;background:var(--soft);cursor:pointer;user-select:none}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td.r,th.r{text-align:right}tbody tr:last-child td{border-bottom:0}
+th[data-dir=asc]::after{content:" ↑";font-size:10px}th[data-dir=desc]::after{content:" ↓";font-size:10px}
+.pill{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.p1{background:var(--greenbg);color:var(--green)}.p2{background:var(--tgtbg);color:#d97706}.p3{background:var(--blubg);color:var(--bkd)}.p4{background:var(--redbg);color:var(--red)}
+.note{font-size:12px;color:var(--mute);margin-top:6px}.tab{display:none;animation:fd .25s}.tab.on{display:block}
+@keyframes fd{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.top5{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.top5 div{background:var(--soft);padding:12px 14px;border-radius:12px}.top5 b{font-size:22px;display:block;color:var(--dlv)}
+/* svg */
+svg text{fill:var(--mute);font:11px "Noto Sans Thai",sans-serif}svg .v{fill:var(--ink);font-size:10px;font-weight:600}
+svg .hov{fill:var(--ink);opacity:0}svg .hov:hover{opacity:.04}
+#tip{position:fixed;display:none;z-index:99;background:var(--ink);color:var(--card);font-size:12px;padding:6px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 20px #0003;white-space:pre-line}
+.clk{cursor:pointer}tr.clk:hover td{background:var(--soft)}.bar.clk:hover,.bl.clk:hover,.top5 .clk:hover{background:var(--soft)}
+.kpi.clk:hover{transform:translateY(-2px)}svg .clk:hover{opacity:.8}.lgd .clk:hover{color:var(--ink)}
+/* dialogs */
+dialog{border:0;border-radius:20px;max-width:540px;width:94%;background:var(--card);color:var(--ink);padding:22px;box-shadow:0 20px 60px #0003}
+dialog::backdrop{background:#0f172a66;backdrop-filter:blur(3px)}
+dialog#dlg{max-width:780px;max-height:92vh;overflow:auto}
+dl.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}dl.kv dt{color:var(--mute)}dl.kv dd{margin:0}
+.cfgrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:8px 0}
+.chips span{display:inline-block;background:var(--soft);padding:3px 10px;margin:3px;font-size:12px;cursor:pointer;border-radius:99px}
+@media(max-width:1400px){header small{display:none}}
+@media(max-width:640px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px 14px}.kpi .v{font-size:22px!important}.kpi .s{font-size:11px}.kpi .spk{display:none}select,input{font-size:16px}header{padding:8px 12px}main{padding:14px 12px}.kpi .v{font-size:24px}.kpi .spk{width:70px}nav{order:9;width:100%}.bar{grid-template-columns:90px 1fr 70px}}
 </style></head><body>
-<div id="login"><form onsubmit="event.preventDefault();doLogin()"><h2 style="margin:0">GWM 168 Dashboard</h2><div class="mu" style="margin-top:-6px">เข้าสู่ระบบด้วยบัญชีเดียวกับระบบจองรถ</div>
-<input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password">
-<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input id="lr" type="checkbox" style="padding:0"> จำการเข้าสู่ระบบ 30 วัน</label><div id="msg"></div><button class="btn p" id="lb">เข้าสู่ระบบ</button></form></div>
-<header><div class="hr"><h1>📊 GWM 168 Dashboard<small>v2.0 · อ่านอย่างเดียว</small></h1><div class="sp"></div>
-<span class="mu" id="sync"></span><button class="btn" onclick="load()">↻ รีเฟรช</button><button class="btn" onclick="exportX()">⬇ Export Excel</button><button class="btn" onclick="window.print()">🖨 Print / PDF</button><button class="btn" onclick="logout()">ออก</button></div>
-<div id="tabs"></div></header>
-<div class="fb" id="fb"></div><div id="chips"></div>
-<main id="app"><div class="empty">กำลังโหลดข้อมูล…</div></main>
+<header><div class="brand"><b class="mk">GWM</b><div class="bt"><b>Sales Dashboard</b><span id="sub">HAVAL · ORA · TANK · POER · WEY</span></div></div>
+<nav id="nav"><button data-t="ov" class="on">Overview</button><button data-t="br">By Brand</button><button data-t="sk">By SKU</button><button data-t="tm">Sales Team</button><button data-t="foc">FOC</button><button data-t="ls">รายการ</button></nav>
+<span class="sp"></span><small id="src">ข้อมูลตัวอย่าง</small><button class="btn p" id="cfgBtn">ตั้งเป้า</button><button class="btn" id="mockBtn">ข้อมูลจริงในไฟล์</button><label class="btn">โหลด Excel<input type="file" id="file" accept=".xlsx,.xls" hidden></label></header>
+<main><div class="filters">
+<div><label class="f">จองตั้งแต่</label><input type="date" id="fFrom"></div><div><label class="f">ถึง</label><input type="date" id="fTo"></div>
+<div><label class="f">Brand</label><select id="fBrand"></select></div><div><label class="f">รุ่น/SKU</label><select id="fSku"></select></div><div><label class="f">ทีมขาย</label><select id="fTeam"></select></div><div><label class="f">ที่ปรึกษา</label><select id="fSales"></select></div></div>
+<div class="pre"><button data-pre="m0">เดือนนี้</button><button data-pre="m2">3 เดือนล่าสุด</button><button data-pre="m5">6 เดือนล่าสุด</button><button data-pre="all">ทั้งหมด</button></div><div class="chips2" id="chips"></div>
+<section class="tab on" id="ov"><div class="kpis" id="ovK"></div><div class="ins" id="ovI"></div>
+<div class="big2"><div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>Booking vs Delivery เทียบ Target (คัน)</h3><div class="seg" id="ovSeg"><button data-sg="m" class="on">รายเดือน</button><button data-sg="c">สะสม</button></div></div><div id="ovC"></div><p class="note">แท่ง = Booking · เส้นเขียวน้ำทะเล = Delivery · เส้นประส้ม = Target · ช่วงเส้นประจาง = เดือนปัจจุบัน (ยังไม่จบเดือน)</p></div><div class="card"><h3>สัดส่วน Delivery ตามรุ่น</h3><div id="ovD"></div></div></div>
+<div class="card"><h3>สรุปรายเดือน</h3><div class="tw" id="ovT"></div></div></section>
+<section class="tab" id="br"><div class="kpis" id="brK"></div><div class="ins" id="brI"></div>
+<div class="grid"><div class="card"><h3>Delivery รายเดือน แยกตาม Brand (คัน)</h3><div id="brC"></div></div><div class="card"><h3>สรุปผลงานรายแบรนด์</h3><div class="tw" id="brT"></div></div></div></section>
+<section class="tab" id="sk"><div class="kpis" id="skK"></div><div class="grid"><div class="card"><h3>Delivery ตาม SKU (คัน)</h3><div id="skB"></div></div><div class="card"><h3>รายละเอียดต่อ SKU</h3><div class="tw" id="skT"></div></div></div></section>
+<section class="tab" id="tm"><div class="kpis" id="tmK"></div><div class="grid"><div class="card"><h3>Delivery vs Target รายทีม (คัน)</h3><p class="hint">แถบ = ส่งมอบจริง · ขีดส้ม = เป้า</p><div id="tmC"></div></div><div class="card"><h3>สรุปผลงานรายทีม</h3><div class="tw" id="tmT"></div></div></div>
+<div class="card"><h3>Top 5 Sales Consultant (Delivery)</h3><div class="top5" id="tmTop"></div></div></section>
+<section class="tab" id="foc"><div class="kpis" id="fcK"></div><div class="ins" id="fcI"></div>
+<div class="grid"><div class="card"><h3>FOC ต่อคันรายเดือน vs เพดาน (บาท/คัน)</h3><div id="fcC"></div></div><div class="card"><h3 id="fcH">FOC แยกตามประเภท</h3><div id="fcB"></div><p class="note" id="fcN"></p></div></div></section>
+<section class="tab" id="ls"><div class="card"><h3>คิวนัดส่งมอบที่จะถึง</h3><div class="tw" id="lsQ"></div></div><div class="card"><h3>รายการ Booking (<span id="cnt"></span>)</h3><div class="tw" id="lsT"></div></div></section>
+</main>
+<div id="tip"></div><dialog id="dlg"><div id="dlgB"></div><p style="text-align:right;margin:14px 0 0"><button class="btn" id="dlgX">ปิด</button></p></dialog>
+<dialog id="cfg"><h3 style="margin-top:0">ตั้งเป้า</h3>
+<label class="f">เป้าส่งมอบรวมต่อเดือน (คัน) · 0 = รวมจากเป้า Brand</label><input type="number" min="0" id="cTot">
+<label class="f" style="margin-top:10px">เป้าต่อเดือนแยก Brand (คัน)</label><div class="cfgrow" id="cBr"></div>
+<label class="f" style="margin-top:10px">เป้าต่อเดือนแยกทีมขาย (คัน)</label><div class="cfgrow" id="cTm"></div>
+<label class="f" style="margin-top:10px">เพดาน FOC ต่อคัน (บาท) · 0 = ไม่แสดง</label><input type="number" min="0" id="cFoc">
+<label class="f" style="margin-top:10px">เป้ารวมเฉพาะเดือน (ทับค่ารวม)</label>
+<div class="cfgrow"><input type="month" id="cM"><input type="number" min="0" id="cMV" placeholder="เป้า (คัน)"><button type="button" class="btn" id="cAdd">เพิ่ม / แก้</button></div><div class="chips" id="cList"></div>
+<p style="text-align:right;margin:16px 0 0"><button type="button" class="btn" id="cReset">ล้างเป้า</button> <button type="button" class="btn" id="cX">ยกเลิก</button> <button type="button" class="btn p" id="cOk">บันทึก</button></p></dialog>
 <script>
-/* =====================================================================
-   GWM Dashboard v2.0 — ต่อยอดจาก v1.0
-   • อ่านข้อมูลจาก Google Sheet ชุดเดียวกับระบบจองรถ (อ่านอย่างเดียว ไม่มี save / delete)
-   • Drill-down: Team → iAM → SKU → Model (รุ่นย่อย) → Booking / VIN
-   • ตัดข้อมูลส่วนบุคคลลูกค้า (ชื่อ เบอร์ เลขบัตร ที่อยู่ วันเกิด) ทิ้งตั้งแต่ตอนโหลด
-   ===================================================================== */
-const API_URL="https://script.google.com/macros/s/AKfycbye9w6AMsdh1jKAFBdmW98787QOmQ28iKTm_ydP1vSa5nohGVZCqnwFpvLX4nyXYfVFpg/exec";
-const SES_KEY="gwm_cloud_session",TABLE="BOOKINGS",CANCEL="ยกเลิก",DELIVERED="ส่งมอบแล้ว",INS_RE=/ประกัน|พ\.?\s*ร\.?\s*บ/;
-const TABS=[["exec","Executive"],["bd","Booking & Delivery"],["foc","FOC Performance"],["team","Team & iAM"],["sku","SKU & Model"],["camp","Campaign"],["exc","Exceptions"]];
-const DIMS=[["team","ทีม"],["iam","iAM"],["sku","SKU"],["variant","รุ่นย่อย"],["camp","แคมเปญ"],["pay","การชำระ"]];
-let RAW=[],SALES=[],ROWS=[],LEAD={},tab="exec",SORT={},excRule="",EXC_N=0;
-const F={preset:"month",from:"",to:"",team:"",iam:"",sku:"",variant:"",camp:"",pay:"",undeliv:false,nozero:false,
- thr:+localStorage.getItem("gwmdash_thr")||20000,pthr:+localStorage.getItem("gwmdash_pthr")||1.5};
-const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fm=n=>Math.round(n||0).toLocaleString("en-US"),fb=n=>"฿"+fm(n),pc=n=>isFinite(n)?(n*100).toFixed(2)+"%":"–";
-const fmM=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(2)+" ล้าน":fm(n);
-const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const THM=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
-const mLab=k=>{const[y,m]=k.split("-");return THM[+m-1]+" "+String(+y+543).slice(2)};
-const thd=v=>{const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]}/${+m[2]}/${String(+m[1]+543).slice(2)}`:"–"};
-const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2};
-const sum=(a,f)=>a.reduce((x,r)=>x+f(r),0),uniq=a=>[...new Set(a)].filter(x=>x!==""&&x!=null).sort((x,y)=>String(x).localeCompare(String(y),"th"));
-const uni=(...L)=>[...new Map(L.flat().map(r=>[r.no,r])).values()];
-/* ---------- API (อ่านอย่างเดียว) ---------- */
-function sesGet(){try{const s=JSON.parse(sessionStorage.getItem(SES_KEY)||localStorage.getItem(SES_KEY)||"null");if(s&&s.token&&s.exp>Date.now())return s}catch(e){}return null}
-async function api(action,payload={},auth=true){const body={action,...payload};if(auth){const s=sesGet();if(s)body.token=s.token}
- const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),redirect:"follow"});if(!r.ok)throw new Error("HTTP "+r.status);
- const j=JSON.parse(await r.text());if(j.ok===false){const e=new Error(j.message||j.error||j.code||"Backend ปฏิเสธคำสั่ง");e.code=j.code||j.errorCode;throw e}return j}
-const rowsOf=j=>{const v=j&&(j.records||j.items||j.rows||j.data||j.result);return Array.isArray(v)?v:v&&Array.isArray(v.records)?v.records:v&&Array.isArray(v.items)?v.items:[]};
-async function listBookings(){let last;for(const a of["list","listRecords","getAll","read"]){try{return rowsOf(await api(a,{table:TABLE,entity:TABLE,sheet:TABLE,collection:TABLE}))}catch(e){last=e;if(e&&e.code&&e.code!="BAD_ACTION")throw e}}throw last}
-async function doLogin(){const m=$("msg");m.textContent="กำลังตรวจสอบ…";try{const j=await api("login",{username:$("lu").value.trim().toLowerCase(),password:$("lp").value},false);if(!j.token)throw new Error("ไม่ได้รับ token");
- const d={...j,...(j.data||{})},s={token:d.token,user:d.user||{u:d.username||$("lu").value,name:d.name||d.username||"ผู้ใช้งาน",role:String(d.role||"user").toLowerCase()},exp:Date.now()+($("lr").checked?30*864e5:6*36e5)};
- ($("lr").checked?localStorage:sessionStorage).setItem(SES_KEY,JSON.stringify(s));$("lp").value="";start()}catch(e){m.textContent=e.message}}
-function logout(){sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY);location.reload()}
-/* ---------- เตรียมข้อมูล ---------- */
-const num=v=>{const x=parseFloat(String(v??"").replace(/,/g,""));return isFinite(x)?x:0},dt=v=>/^\d{4}-\d{2}-\d{2}/.test(String(v||""))?String(v).slice(0,10):"";
-function norm(r){const price=num(r.price),disc=num(r.discount),items=(Array.isArray(r.foc)?r.foc:[]).map(x=>({n:String(x&&x.n||"").replace(/\s+/g," ").trim(),s:String(x&&x.s||"").trim().toUpperCase()})).filter(x=>x.n);
- return{no:String(r.no||""),date:dt(r.date),dlv:dt(r.dlv),status:String(r.status||""),sku:String(r.model||"").trim()||"ไม่ระบุ SKU",variant:String(r.variant||"").trim()||"ไม่ระบุรุ่นย่อย",color:String(r.color||"").trim()||"–",
-  vin:String(r.vin||""),sales:String(r.sales||"").trim()||"ไม่ระบุ iAM",sid:r.salespersonId||"",team:String(r.salesTeam||"").trim(),camp:String(r.campaign||"").trim()||"ไม่ระบุแคมเปญ",
-  pay:r.pay=="เงินสด"?"เงินสด":r.pay?"ไฟแนนซ์":"ไม่ระบุ",net:num(r.netPrice)||Math.max(0,price-disc),foc:num(r.focCost),items}}
-function build(){const byId={},byName={};SALES.forEach(s=>{byId[s.id]=s;[s.displayName,[s.firstName,s.lastName].filter(Boolean).join(" "),s.firstName].filter(Boolean).forEach(n=>byName[String(n).trim()]=s)});
- ROWS=RAW.map(norm).filter(r=>r.status!=CANCEL&&r.no);ROWS.forEach(r=>{const s=byId[r.sid]||byName[r.sales];if(s){if(!r.team)r.team=s.team||"";r.iam=s.displayName||r.sales}else r.iam=r.sales;r.team=r.team||"ไม่ระบุทีม"});
- LEAD={};SALES.filter(s=>s.isLeader&&s.active!==false&&s.team).forEach(s=>LEAD[s.team]=s.displayName||[s.firstName,s.lastName].join(" "))}
-async function load(){$("app").innerHTML='<div class="empty">กำลังโหลดข้อมูล…</div>';try{
- const[b,st]=await Promise.all([listBookings(),api("settingsGet",{}).catch(()=>({}))]);RAW=b;const m=(st&&st.settings)||{};
- SALES=Object.keys(m).filter(k=>k.startsWith("sp:")&&m[k]).map(k=>({...(m[k].data||m[k]),id:(m[k].data||m[k]).id||k.slice(3)}));build();
- $("sync").textContent="อัปเดต "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})+" · "+ROWS.length+" ใบจอง (ไม่รวมยกเลิก)";if(!F.from&&!F.to&&F.preset!="all")preset(F.preset,1);draw()}
- catch(e){$("app").innerHTML=`<div class="empty">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}<br><br><button class="btn p" onclick="load()">ลองอีกครั้ง</button> <button class="btn" onclick="logout()">เข้าสู่ระบบใหม่</button></div>`}}
-/* ---------- ตัวกรอง ---------- */
-function preset(p,quiet){F.preset=p;const n=new Date(),y=n.getFullYear(),m=n.getMonth();
- if(p=="month"){F.from=ymd(new Date(y,m,1));F.to=ymd(new Date(y,m+1,0))}else if(p=="last"){F.from=ymd(new Date(y,m-1,1));F.to=ymd(new Date(y,m,0))}
- else if(p=="q"){F.from=ymd(new Date(y,m-2,1));F.to=ymd(new Date(y,m+1,0))}else if(p=="year"){F.from=y+"-01-01";F.to=y+"-12-31"}else if(p=="all"){F.from="";F.to=""}
- if(!quiet)draw()}
-function prevRange(){if(!F.from||!F.to)return null;const a=new Date(F.from+"T00:00"),b=new Date(F.to+"T00:00");
- if(a.getDate()==1&&new Date(b.getFullYear(),b.getMonth()+1,0).getDate()==b.getDate()){const n=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+1;return{from:ymd(new Date(a.getFullYear(),a.getMonth()-n,1)),to:ymd(new Date(a.getFullYear(),a.getMonth(),0)),lab:n+" เดือนก่อนหน้า"}}
- const d=Math.round((b-a)/864e5)+1;return{from:ymd(new Date(a.getFullYear(),a.getMonth(),a.getDate()-d)),to:ymd(new Date(a.getFullYear(),a.getMonth(),a.getDate()-1)),lab:d+" วันก่อนหน้า"}}
-const dimOk=(r,ign=[])=>DIMS.every(([d])=>!F[d]||ign.includes(d)||r[d]==F[d]);
-function sets(fr,to,ign=[]){const inR=d=>!!d&&(!fr||d>=fr)&&(!to||d<=to);
- const B=ROWS.filter(r=>dimOk(r,ign)&&inR(r.date)),D=ROWS.filter(r=>dimOk(r,ign)&&r.status==DELIVERED&&inR(r.dlv));
- return{B,D,P:F.undeliv?uni(B,D):D,inR}}
-const cur=(ign)=>sets(F.from,F.to,ign);
-function stat(P){const V=F.nozero?P.filter(r=>r.foc>0):P,f=V.map(r=>r.foc),sv=sum(V,r=>r.net),fv=sum(V,r=>r.foc);
- return{n:P.length,nv:V.length,zero:P.filter(r=>!r.foc).length,foc:sum(P,r=>r.foc),avg:f.length?fv/f.length:0,med:med(f),max:P.reduce((m,r)=>Math.max(m,r.foc),0),pct:sv?fv/sv:NaN}}
-function agg(keyFn,S){const{B,D,P}=S;return uniq([...B,...D,...P].map(keyFn)).map(k=>{const b=B.filter(r=>keyFn(r)==k),d=D.filter(r=>keyFn(r)==k),p=P.filter(r=>keyFn(r)==k),sales=sum(d,r=>r.net);
- return{k,b:b.length,d:d.length,sales,asp:d.length?sales/d.length:0,...stat(p),rows:uni(b,d)}})}
-const mainOf=(L,key)=>{if(!L.length)return"–";const m={};L.forEach(r=>m[r[key]]=(m[r[key]]||0)+1);const[k,c]=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return`${esc(k)} <span class="mu">${Math.round(c/L.length*100)}%</span>`};
-/* ---------- Exceptions ---------- */
-const RULES=[["over","FOC เกินเกณฑ์/คัน",r=>r.foc>F.thr],["pct","FOC % ของราคาเกินเกณฑ์",r=>r.net>0&&r.foc/r.net*100>F.pthr],["zero","ส่งมอบแล้วแต่ FOC = 0",r=>r.status==DELIVERED&&!r.foc],
- ["noCost","มีของแถมแต่ FOC = 0",r=>r.items.length>0&&!r.foc],["noItem","มี FOC แต่ไม่มีรายการของแถม",r=>r.foc>0&&!r.items.length]];
-function excOf(L){return L.map(r=>({...r,why:RULES.filter(x=>x[2](r)).map(x=>x[1])})).filter(r=>r.why.length)}
-/* ---------- ชิ้นส่วน UI ---------- */
-function dl(c,p,mode,badUp){if(p==null||!isFinite(p)||!isFinite(c))return"";if(c==p)return`<span class="dl z">= เท่าเดิม</span>`;const up=c>p,cls=(up==!badUp)?"g":"b",ar=up?"▲":"▼";
- if(mode=="baht")return`<span class="dl ${cls}">${ar} ${fb(Math.abs(c-p))}</span>`;if(mode=="pp")return`<span class="dl ${cls}">${ar} ${(Math.abs(c-p)*100).toFixed(2)} pp</span>`;
- return p?`<span class="dl ${cls}">${ar} ${(Math.abs(c-p)/p*100).toFixed(1)}%</span>`:`<span class="dl ${cls}">${ar} ใหม่</span>`}
-const kc=(l,v,s,hi,d)=>`<div class="card k ${hi?"hi":""}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${d?d+" · ":""}${s||"&nbsp;"}</div></div>`;
-function srt(id,c){const s=SORT[id];SORT[id]={c,d:s&&s.c==c?-s.d:-1};draw()}
-const COLS=[["b","จอง"],["d","ส่งมอบ"],["sales","มูลค่าขาย"],["asp","ASP"],["foc","FOC รวม"],["avg","FOC/คัน"],["med","Median"],["max","สูงสุด"],["pct","FOC %"]];
-function tbl(id,list,o={}){const s=SORT[id]||{c:o.sort||"d",d:-1};list=[...list].sort((a,b)=>{const x=a[s.c],y=b[s.c];return(typeof x=="string"?x.localeCompare(y,"th"):((isFinite(x)?x:0)-(isFinite(y)?y:0)))*s.d});
- if(o.limit)list=list.slice(0,o.limit);const mx=Math.max(1,...list.map(x=>x.avg)),pre=(o.extra||[]).filter(e=>e.pre),post=(o.extra||[]).filter(e=>!e.pre);
- const th=(c,l,n)=>`<th class="so ${n?"n":""}" onclick="srt('${id}','${c}')">${l}${s.c==c?(s.d<0?" ▼":" ▲"):""}</th>`;
- return`<div class="tw"><table><tr>${th("k",o.label||"",0)}${pre.map(e=>`<th>${e.h}</th>`).join("")}${COLS.map(c=>th(c[0],c[1],1)).join("")}${post.map(e=>`<th>${e.h}</th>`).join("")}</tr>
- ${list.map(x=>`<tr ${o.dim?`class="c${F[o.dim]==x.k?" sel":""}" data-k="${esc(x.k)}" onclick="drill('${o.dim}',this.dataset.k)" title="คลิกเพื่อเจาะลึก / คลิกซ้ำเพื่อยกเลิก"`:""}><td><b>${esc(x.k)}</b>${o.badge?o.badge(x):""}</td>${pre.map(e=>`<td>${e.f(x)}</td>`).join("")}
- <td class="n">${fm(x.b)}</td><td class="n">${fm(x.d)}</td><td class="n">${fmM(x.sales)}</td><td class="n">${x.d?fb(x.asp):"–"}</td><td class="n">${fb(x.foc)}</td>
- <td class="n ${x.avg>F.thr?"hot":""}"><div class="cb"><span>${x.nv?fb(x.avg):"–"}</span><div class="bar"><i style="width:${x.avg/mx*100}%"></i></div></div></td><td class="n">${x.nv?fb(x.med):"–"}</td><td class="n ${x.max>F.thr?"hot":""}">${fb(x.max)}</td><td class="n ${x.pct*100>F.pthr?"hot":""}">${pc(x.pct)}</td>
- ${post.map(e=>`<td>${e.f(x)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="20" class="mu" style="text-align:center;padding:20px">ไม่มีข้อมูลในช่วงที่เลือก</td></tr>`}</table></div>`}
-function blist(L,lim=150){L=[...L].sort((a,b)=>(b.dlv||b.date).localeCompare(a.dlv||a.date));const w=L.some(r=>r.why);
- return`<div class="tw"><table><tr><th>เลขใบจอง</th><th>วันจอง</th><th>ส่งมอบ</th><th>สถานะ</th><th>ทีม</th><th>iAM</th><th>SKU</th><th>รุ่นย่อย</th><th>สี</th><th>VIN</th><th>แคมเปญ</th><th class="n">ราคาสุทธิ</th><th class="n">FOC</th><th class="n">FOC %</th><th class="n">ของแถม</th>${w?"<th>เหตุผล</th>":""}</tr>
- ${L.slice(0,lim).map(r=>`<tr><td><b>${esc(r.no)}</b></td><td>${thd(r.date)}</td><td>${thd(r.dlv)}</td><td>${esc(r.status)}</td><td>${esc(r.team)}</td><td>${esc(r.iam)}</td><td>${esc(r.sku)}</td><td>${esc(r.variant)}</td><td>${esc(r.color)}</td><td title="${esc(r.vin)}">${r.vin?"…"+esc(r.vin.slice(-8)):"–"}</td><td>${esc(r.camp)}</td>
- <td class="n">${fb(r.net)}</td><td class="n ${r.foc>F.thr?"hot":""}">${fb(r.foc)}</td><td class="n ${r.net&&r.foc/r.net*100>F.pthr?"hot":""}">${pc(r.net?r.foc/r.net:NaN)}</td><td class="n" title="${esc(r.items.map(x=>x.n+(x.s?" ("+x.s+")":"")).join("\n"))}">${r.items.length}</td>${w?`<td>${r.why.map(x=>`<span class="pill r">${esc(x)}</span>`).join("")}</td>`:""}</tr>`).join("")||`<tr><td colspan="16" class="mu" style="text-align:center;padding:20px">ไม่มีรายการ</td></tr>`}</table></div>
- ${L.length>lim?`<div class="mu" style="margin-top:6px">แสดง ${lim} จาก ${L.length} รายการ — กด Export Excel เพื่อดูทั้งหมด</div>`:""}`}
-function months(){let K=[];if(F.from&&F.to){let d=new Date(F.from.slice(0,7)+"-01T00:00");const e=F.to.slice(0,7);while(ymd(d).slice(0,7)<=e&&K.length<36){K.push(ymd(d).slice(0,7));d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
- else{const s=new Set();ROWS.forEach(r=>{if(r.date)s.add(r.date.slice(0,7));if(r.dlv)s.add(r.dlv.slice(0,7))});K=[...s].sort().slice(-12)}return K}
-function combo(S){const K=months();if(!K.length)return'<div class="empty">ไม่มีข้อมูล</div>';
- const d=K.map(k=>{const dd=S.D.filter(r=>r.dlv.startsWith(k)),p=stat(S.P.filter(r=>(r.dlv||r.date).startsWith(k)));return{k,b:S.B.filter(r=>r.date.startsWith(k)).length,d:dd.length,v:sum(dd,r=>r.net),f:p.avg}});
- const W=Math.max(560,K.length*70+80),H=240,T=24,BT=200,L=46,cw=(W-L-40)/K.length,mc=Math.max(1,...d.map(x=>Math.max(x.b,x.d))),mv=Math.max(1,...d.map(x=>x.v)),bw=Math.min(20,cw/3.2);
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.min(W,900)}px;font-family:inherit">`;
- for(let i=0;i<=4;i++){const y=BT-(BT-T)*i/4;s+=`<line x1="${L}" x2="${W-40}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+4}" font-size="10" fill="#999" text-anchor="end">${Math.round(mc*i/4)}</text><text x="${W-36}" y="${y+4}" font-size="10" fill="#0b6bcb">${(mv*i/4/1e6).toFixed(1)}M</text>`}
- const pts=[];d.forEach((x,i)=>{const cx=L+cw*i+cw/2,hb=(BT-T)*x.b/mc,hd=(BT-T)*x.d/mc,ly=BT-(BT-T)*x.v/mv;pts.push(cx+","+ly);
-  s+=`<g><title>${mLab(x.k)}\nจอง ${x.b} คัน\nส่งมอบ ${x.d} คัน\nมูลค่าขาย ${fb(x.v)}\nFOC/คัน ${fb(x.f)}</title><rect x="${cx-cw/2}" y="${T}" width="${cw}" height="${BT-T}" fill="transparent"/>
-  <rect x="${cx-bw-1}" y="${BT-hb}" width="${bw}" height="${hb}" fill="#111" rx="2"/><rect x="${cx+1}" y="${BT-hd}" width="${bw}" height="${hd}" fill="#e61f18" rx="2"/>
-  <text x="${cx-bw/2-1}" y="${BT-hb-3}" font-size="10" text-anchor="middle" fill="#333">${x.b||""}</text><text x="${cx+bw/2+1}" y="${BT-hd-3}" font-size="10" text-anchor="middle" fill="#b3140f">${x.d||""}</text>
-  <text x="${cx}" y="${BT+16}" font-size="11" text-anchor="middle" fill="#666">${mLab(x.k)}</text></g>`});
- s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="#0b6bcb" stroke-width="2"/>`+pts.map(p=>{const[x,y]=p.split(",");return`<circle cx="${x}" cy="${y}" r="3" fill="#0b6bcb"/>`}).join("")+"</svg>";
- return`<div class="tw">${s}</div><div class="lg"><span><i style="background:#111"></i>ยอดจอง (ตามวันจอง)</span><span><i style="background:#e61f18"></i>ส่งมอบ (ตามวันส่งมอบ)</span><span><i style="background:#0b6bcb"></i>มูลค่าขายส่งมอบ (แกนขวา, ล้านบาท)</span><span>· ชี้ที่เดือนเพื่อดูรายละเอียด</span></div>`}
-function dist(P){const t=F.thr,q=t/4,E=[q,2*q,3*q,t],L=["0 / ยังไม่กรอก","1 – "+fm(E[0]),fm(E[0]+1)+" – "+fm(E[1]),fm(E[1]+1)+" – "+fm(E[2]),fm(E[2]+1)+" – "+fm(E[3]),"> "+fm(t)],c=[0,0,0,0,0,0];
- P.forEach(r=>{if(!r.foc)return c[0]++;const i=E.findIndex(e=>r.foc<=e);c[i<0?5:i+1]++});const mx=Math.max(1,...c);
- return`<table>${L.map((l,i)=>`<tr><td style="width:150px">${l}</td><td><div class="bar" style="width:100%"><i style="width:${c[i]/mx*100}%;background:${i==0?"#bbb":i==5?"#b3140f":"var(--pr)"}"></i></div></td><td class="n" style="width:46px">${c[i]}</td><td class="n mu" style="width:50px">${P.length?Math.round(c[i]/P.length*100):0}%</td></tr>`).join("")}</table>`}
-function notes(S){const s=stat(S.P),nd=ROWS.filter(r=>dimOk(r)&&r.status==DELIVERED&&!r.dlv).length;
- return(s.zero?`<div class="note">⚠️ ในฐานคำนวณ FOC มี <b>${s.zero} คัน</b> ที่ FOC = 0 หรือยังไม่ได้กรอก ${F.nozero?"(ตอนนี้ไม่นับในค่าเฉลี่ย)":"— ทำให้ค่าเฉลี่ยต่ำกว่าความจริง ติ๊ก “ไม่นับ FOC = 0” เพื่อดูเฉพาะคันที่กรอกแล้ว"}</div>`:"")+(nd?`<div class="note">ℹ️ มีรถสถานะ “ส่งมอบแล้ว” ที่ยังไม่มีวันส่งมอบ ${nd} คัน จึงไม่ถูกนับในยอดส่งมอบ</div>`:"")}
-function kpis(S){const pr=prevRange(),Q=pr&&sets(pr.from,pr.to),s=stat(S.P),q=Q&&stat(Q.P),sv=sum(S.D,r=>r.net),qv=Q&&sum(Q.D,r=>r.net);
- return`<div class="kp">${kc("ยอดจอง",fm(S.B.length)+" คัน","ตามวันจอง",0,Q&&dl(S.B.length,Q.B.length))}${kc("ยอดส่งมอบ",fm(S.D.length)+" คัน","ตามวันส่งมอบ",0,Q&&dl(S.D.length,Q.D.length))}
- ${kc("มูลค่าขายสุทธิ",fmM(sv),"ASP "+fb(S.D.length?sv/S.D.length:0),0,Q&&dl(sv,qv))}${kc("FOC รวม",fb(s.foc),s.n+" คันในฐานคำนวณ",0,Q&&dl(s.foc,q.foc,"pct",1))}
- ${kc("FOC เฉลี่ย/คัน",fb(s.avg),"สูงสุด "+fb(s.max),1,Q&&dl(s.avg,q.avg,"baht",1))}${kc("FOC Median/คัน",fb(s.med),"ค่ากลาง ไม่ถูกคันผิดปกติดึง",1,Q&&dl(s.med,q.med,"baht",1))}
- ${kc("FOC % ของยอดขาย",pc(s.pct),"เกณฑ์ "+F.pthr+"%",1,Q&&dl(s.pct,q.pct,"pp",1))}</div>${pr?`<div class="mu" style="margin:-6px 0 10px;font-size:12px">เทียบกับ ${pr.lab} (${thd(pr.from)} – ${thd(pr.to)}) · ▲▼ สีเขียว = ดีขึ้น, สีแดง = แย่ลง (FOC สูงขึ้นถือว่าแย่ลง)</div>`:""}`}
-const teamX=[{pre:1,h:"หัวหน้าทีม",f:x=>LEAD[x.k]?"👑 "+esc(LEAD[x.k]):'<span class="mu">–</span>'}],mixX=[{h:"SKU หลัก",f:x=>mainOf(x.rows,"sku")},{h:"แคมเปญหลัก",f:x=>mainOf(x.rows,"camp")}];
-/* ---------- หน้าจอ ---------- */
-function vExec(){const S=cur(),E=excOf(uni(S.B,S.D));
- return notes(S)+kpis(S)+`<div class="g2"><div class="card"><h2>ยอดจอง · ส่งมอบ · มูลค่าขาย รายเดือน</h2>${combo(S)}</div><div class="card"><h2>การกระจาย FOC ต่อคัน <span class="mu">${S.P.length} คัน</span></h2>${dist(S.P)}
- <div class="mu" style="margin-top:8px">เกินเกณฑ์ ${fb(F.thr)}/คัน: <b class="hot">${S.P.filter(r=>r.foc>F.thr).length} คัน</b> · <a href="#" onclick="setTab('exc');return false">ดูรายการตรวจสอบ ${E.length} รายการ →</a></div></div></div>
- <div class="card"><h2>Team Performance <span class="mu">คลิกทีมเพื่อเจาะลึก</span></h2>${tbl("x_team",agg(r=>r.team,cur(["team","iam"])),{label:"ทีม",dim:"team",extra:[...teamX,...mixX]})}</div>
- <div class="card"><h2>SKU Performance <span class="mu">คลิก SKU เพื่อดูรุ่นย่อย</span></h2>${tbl("x_sku",agg(r=>r.sku,cur(["sku","variant"])),{label:"SKU",dim:"sku"})}</div>`}
-function vBD(){const S=cur(),conv=S.B.length?S.B.filter(r=>r.status==DELIVERED).length/S.B.length:NaN,pend=S.B.filter(r=>r.status!=DELIVERED),allPend=ROWS.filter(r=>dimOk(r)&&r.status!=DELIVERED),
- lt=S.D.filter(r=>r.date).map(r=>(new Date(r.dlv)-new Date(r.date))/864e5),sv=sum(S.D,r=>r.net);
- const st={};S.B.forEach(r=>st[r.status]=(st[r.status]||0)+1);const stm=Math.max(1,...Object.values(st)),K=months();
- return notes(S)+`<div class="kp">${kc("ยอดจอง",fm(S.B.length)+" คัน","ตามวันจอง")}${kc("ยอดส่งมอบ",fm(S.D.length)+" คัน","ตามวันส่งมอบ")}${kc("มูลค่าขายสุทธิ",fmM(sv),"ASP "+fb(S.D.length?sv/S.D.length:0))}
- ${kc("Conversion ของใบจองช่วงนี้",pc(conv),"ใบจองในช่วงนี้ที่ส่งมอบแล้ว (ณ วันนี้)",1)}${kc("ใบจองช่วงนี้ที่ยังไม่ส่งมอบ",fm(pend.length)+" คัน","ค้างทั้งหมดทุกช่วง "+fm(allPend.length)+" คัน")}
- ${kc("จองถึงส่งมอบ (เฉลี่ย)",lt.length?Math.round(lt.reduce((a,b)=>a+b,0)/lt.length)+" วัน":"–","มัธยฐาน "+(lt.length?Math.round(med(lt)):"–")+" วัน")}</div>
- <div class="card"><h2>รายเดือน</h2>${combo(S)}</div>
- <div class="g2"><div class="card"><h2>สรุปรายเดือน <span class="mu">Conversion = ใบจองของเดือนนั้นที่ส่งมอบแล้ว</span></h2><div class="tw"><table><tr><th>เดือน</th><th class="n">จอง</th><th class="n">ส่งมอบ</th><th class="n">Conversion (Cohort)</th><th class="n">มูลค่าขาย</th><th class="n">FOC/คัน</th></tr>
- ${K.map(k=>{const b=S.B.filter(r=>r.date.startsWith(k)),d=S.D.filter(r=>r.dlv.startsWith(k)),c=b.filter(r=>r.status==DELIVERED).length;return`<tr><td>${mLab(k)}</td><td class="n">${b.length}</td><td class="n">${d.length}</td><td class="n">${b.length?Math.round(c/b.length*100)+"%":"–"}</td><td class="n">${fmM(sum(d,r=>r.net))}</td><td class="n">${d.length?fb(stat(d).avg):"–"}</td></tr>`}).join("")}</table></div></div>
- <div class="card"><h2>สถานะของใบจองในช่วงนี้</h2><table>${Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td style="width:120px">${esc(k)}</td><td><div class="bar" style="width:100%"><i style="width:${v/stm*100}%;background:${k==DELIVERED?"var(--ok)":"#111"}"></i></div></td><td class="n" style="width:46px">${v}</td></tr>`).join("")||'<tr><td class="mu">ไม่มีข้อมูล</td></tr>'}</table>
- <h2 style="margin-top:16px">เงินสด / ไฟแนนซ์</h2>${tbl("bd_pay",agg(r=>r.pay,cur(["pay"])),{label:"การชำระ",dim:"pay"})}</div></div>
- <div class="card"><h2>ใบจองในช่วงนี้ที่ยังไม่ส่งมอบ <span class="mu">${pend.length} คัน</span></h2>${blist(pend,100)}</div>`}
-function vFOC(){const S=cur(),s=stat(S.P),ins=S.P.filter(r=>r.items.some(x=>INS_RE.test(x.n))).length,it={};
- S.P.forEach(r=>{const seen=new Set();r.items.forEach(x=>{const k=x.n;const o=it[k]||(it[k]={n:k,cars:0,GWM:0,PS:0,OT:0,ins:INS_RE.test(k)});if(!seen.has(k)){o.cars++;seen.add(k)}o[x.s=="GWM"?"GWM":x.s=="PS"?"PS":"OT"]++})});
- const I=Object.values(it).sort((a,b)=>b.cars-a.cars);
- return notes(S)+kpis(S)+`<div class="kp">${kc("คันที่ FOC เกินเกณฑ์",fm(S.P.filter(r=>r.foc>F.thr).length)+" คัน","เกณฑ์ > "+fb(F.thr)+"/คัน",1)}${kc("คันที่ FOC % เกินเกณฑ์",fm(S.P.filter(r=>r.net&&r.foc/r.net*100>F.pthr).length)+" คัน","เกณฑ์ > "+F.pthr+"% ของราคาขาย",1)}
- ${kc("คันที่ FOC = 0",fm(s.zero)+" คัน","อาจยังไม่ได้กรอกต้นทุน")}${kc("แถมประกันภัย",pc(S.P.length?ins/S.P.length:NaN),ins+" จาก "+S.P.length+" คัน (ตรวจจากชื่อของแถม)")}</div>
- <div class="g2"><div class="card"><h2>FOC ต่อคัน แยก SKU <span class="mu">คลิกเพื่อดูรุ่นย่อยในแท็บ SKU & Model</span></h2>${tbl("f_sku",agg(r=>r.sku,cur(["sku","variant"])),{label:"SKU",dim:"sku",sort:"avg"})}</div>
- <div class="card"><h2>การกระจาย FOC ต่อคัน</h2>${dist(S.P)}</div></div>
- <div class="card"><h2>รายการของแถมที่แจก <span class="mu">ต้นทุนรายชิ้นยังไม่ได้บันทึกในระบบ จึงแสดงเป็นจำนวน · GWM/PS = ผู้รับผิดชอบ</span></h2><div class="tw"><table><tr><th>ของแถม</th><th class="n">จำนวนคัน</th><th class="n">% ของรถ</th><th class="n">GWM</th><th class="n">PS</th><th class="n">ไม่ระบุ</th></tr>
- ${I.map(x=>`<tr><td>${esc(x.n)}${x.ins?' <span class="pill o">ประกัน</span>':""}</td><td class="n">${x.cars}</td><td class="n">${S.P.length?Math.round(x.cars/S.P.length*100):0}%</td><td class="n">${x.GWM||""}</td><td class="n">${x.PS||""}</td><td class="n">${x.OT||""}</td></tr>`).join("")||'<tr><td colspan="6" class="mu">ไม่มีข้อมูล</td></tr>'}</table></div></div>`}
-function vTeam(){const S=cur(),ti=F.iam&&cur();
- return`<div class="note">ℹ️ FOC ต่อคันขึ้นกับรุ่นรถ (SKU) และแคมเปญที่แต่ละทีม/iAM ได้รับ ตารางจึงแสดง SKU หลักและแคมเปญหลักควบคู่ — ใช้เพื่อวิเคราะห์ธุรกิจ ไม่ใช่คะแนนประเมินพนักงาน</div>
- <div class="card"><h2>Team <span class="mu">คลิกทีมเพื่อกรอง iAM</span></h2>${tbl("t_team",agg(r=>r.team,cur(["team","iam"])),{label:"ทีม",dim:"team",extra:[...teamX,...mixX]})}</div>
- <div class="card"><h2>iAM ${F.team?"· "+esc(F.team):"· ทุกทีม"} <span class="mu">คลิก iAM เพื่อเจาะลึก SKU / Model / Booking</span></h2>${tbl("t_iam",agg(r=>r.iam,cur(["iam"])),{label:"iAM",dim:"iam",badge:x=>Object.values(LEAD).includes(x.k)?' <span class="pill">หัวหน้าทีม</span>':"",extra:[{pre:1,h:"ทีม",f:x=>mainOf(x.rows,"team")},...mixX]})}</div>
- ${F.iam?`<div class="card"><h2>🔎 ${esc(F.iam)} · แยก SKU</h2>${tbl("t_isku",agg(r=>r.sku,cur(["sku","variant"])),{label:"SKU",dim:"sku"})}</div><div class="card"><h2>🔎 ${esc(F.iam)} · แยกรุ่นย่อย</h2>${tbl("t_ivar",agg(r=>r.variant,cur(["variant"])),{label:"รุ่นย่อย (Model)",dim:"variant",extra:[{pre:1,h:"SKU",f:x=>mainOf(x.rows,"sku")}]})}</div>
- <div class="card"><h2>🔎 ${esc(F.iam)} · รายการ Booking</h2>${blist(uni(ti.B,ti.D))}</div>`:""}`}
-function vSKU(){const S=cur();
- return`<div class="card"><h2>SKU <span class="mu">คลิก SKU เพื่อดูรุ่นย่อย</span></h2>${tbl("s_sku",agg(r=>r.sku,cur(["sku","variant"])),{label:"SKU",dim:"sku"})}</div>
- ${F.sku?`<div class="card"><h2>รุ่นย่อย (Model) ของ ${esc(F.sku)} <span class="mu">คลิกรุ่นย่อยเพื่อดูสีและรายการรถ</span></h2>${tbl("s_var",agg(r=>r.variant,cur(["variant"])),{label:"รุ่นย่อย (Model)",dim:"variant",extra:mixX.slice(1)})}</div>`
- :`<div class="card"><h2>รุ่นย่อย (Model) ทั้งหมด</h2>${tbl("s_var",agg(r=>r.variant,cur(["variant"])),{label:"รุ่นย่อย (Model)",dim:"variant",extra:[{pre:1,h:"SKU",f:x=>mainOf(x.rows,"sku")}]})}</div>`}
- ${F.variant?`<div class="card"><h2>สีของ ${esc(F.variant)}</h2>${tbl("s_col",agg(r=>r.color,S),{label:"สี"})}</div><div class="card"><h2>รายการ Booking / VIN</h2>${blist(uni(S.B,S.D))}</div>`:""}`}
-function vCamp(){const S=cur(["camp"]),C=agg(r=>r.camp,S),K=uniq(S.P.map(r=>r.sku));
- return`<div class="note">ℹ️ “ไม่ระบุแคมเปญ” คือใบจองที่ยังไม่ได้กรอกแคมเปญ — แสดงไว้เพื่อตรวจความครบถ้วนของข้อมูล</div>
- <div class="card"><h2>Campaign <span class="mu">คลิกแคมเปญเพื่อกรองทั้ง Dashboard</span></h2>${tbl("c_camp",C,{label:"แคมเปญ",dim:"camp",extra:[{h:"SKU หลัก",f:x=>mainOf(x.rows,"sku")}]})}</div>
- <div class="card"><h2>FOC/คัน: แคมเปญ × SKU <span class="mu">ตัวเลขในวงเล็บ = จำนวนคัน</span></h2><div class="tw"><table><tr><th>แคมเปญ</th>${K.map(k=>`<th class="n">${esc(k)}</th>`).join("")}</tr>
- ${C.map(c=>`<tr><td><b>${esc(c.k)}</b></td>${K.map(k=>{const p=S.P.filter(r=>r.camp==c.k&&r.sku==k),s=stat(p);return`<td class="n ${s.avg>F.thr?"hot":""}">${p.length?fb(s.avg)+` <span class="mu">(${p.length})</span>`:'<span class="mu">–</span>'}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
-function vExc(){const S=cur(),E=excOf(uni(S.B,S.D)),L=excRule?E.filter(r=>r.why.includes(RULES.find(x=>x[0]==excRule)[1])):E;
- return`<div class="note">ℹ️ ตรวจจากใบจองและการส่งมอบในช่วงที่เลือก · ปรับเกณฑ์ได้ที่แถบตัวกรอง (FOC/คัน และ FOC %) · คลิกการ์ดเพื่อกรองตามกฎ</div>
- <div class="rules">${RULES.map(([k,l])=>`<div class="card k rule ${excRule==k?"on":""}" onclick="excRule=excRule=='${k}'?'':'${k}';draw()"><div class="l">${l}</div><div class="v">${E.filter(r=>r.why.includes(l)).length}</div><div class="s">${k=="over"?"> "+fb(F.thr):k=="pct"?"> "+F.pthr+"%":"ตรวจคุณภาพข้อมูล"}</div></div>`).join("")}</div>
- <div class="card"><h2>รายการที่ต้องตรวจสอบ <span class="mu">${L.length} คัน${excRule?" · กรองตามกฎที่เลือก":""}</span></h2>${blist(L,300)}</div>`}
-/* ---------- แถบตัวกรอง & เจาะลึก ---------- */
-function bar(){const opt=(k,L)=>`<option value="">ทั้งหมด</option>`+L.map(x=>`<option ${F[k]==x?"selected":""}>${esc(x)}</option>`).join("");
- const R=ROWS,iamL=uniq(R.filter(r=>!F.team||r.team==F.team).map(r=>r.iam)),varL=uniq(R.filter(r=>!F.sku||r.sku==F.sku).map(r=>r.variant));
- const sel=(k,l,L)=>`<label>${l}<select onchange="setDim('${k}',this.value)">${opt(k,L)}</select></label>`;
- $("fb").innerHTML=`<label>ช่วงเวลา<select onchange="preset(this.value)">${[["month","เดือนนี้"],["last","เดือนที่แล้ว"],["q","3 เดือนล่าสุด"],["year","ปีนี้"],["all","ทั้งหมด"],["custom","กำหนดเอง"]].map(([v,l])=>`<option value="${v}" ${F.preset==v?"selected":""}>${l}</option>`).join("")}</select></label>
- <label>ตั้งแต่<input type="date" value="${F.from}" onchange="F.from=this.value;F.preset='custom';draw()"></label><label>ถึง<input type="date" value="${F.to}" onchange="F.to=this.value;F.preset='custom';draw()"></label>
- ${sel("team","ทีม",uniq(R.map(r=>r.team)))}${sel("iam","iAM",iamL)}${sel("sku","SKU",uniq(R.map(r=>r.sku)))}${sel("variant","รุ่นย่อย (Model)",varL)}${sel("camp","แคมเปญ",uniq(R.map(r=>r.camp)))}${sel("pay","การชำระ",uniq(R.map(r=>r.pay)))}
- <label>เกณฑ์ FOC/คัน (บาท)<input type="number" min="0" step="1000" value="${F.thr}" style="min-width:90px;width:110px" onchange="F.thr=+this.value||20000;localStorage.setItem('gwmdash_thr',F.thr);draw()"></label>
- <label>เกณฑ์ FOC % ขาย<input type="number" min="0" step="0.1" value="${F.pthr}" style="min-width:70px;width:80px" onchange="F.pthr=+this.value||1.5;localStorage.setItem('gwmdash_pthr',F.pthr);draw()"></label>
- <label class="ck" title="ปกติ FOC คำนวณจากรถที่ส่งมอบแล้วเท่านั้น"><input type="checkbox" ${F.undeliv?"checked":""} onchange="F.undeliv=this.checked;draw()">FOC: รวมรถที่ยังไม่ส่งมอบ</label>
- <label class="ck"><input type="checkbox" ${F.nozero?"checked":""} onchange="F.nozero=this.checked;draw()">ไม่นับ FOC = 0 ในค่าเฉลี่ย</label><button class="btn" style="margin-bottom:1px" onclick="resetF()">↺ ล้างตัวกรอง</button>`;
- const on=DIMS.filter(([d])=>F[d]);$("chips").innerHTML=on.length?`<span class="mu" style="font-size:12px">กำลังเจาะลึก:</span>`+on.map(([d,l])=>`<span class="chip" onclick="setDim('${d}','')">${l}: ${esc(F[d])} ✕</span>`).join(""):""}
-function setDim(d,v){F[d]=v;if(d=="team"&&v&&F.iam&&!ROWS.some(r=>r.team==v&&r.iam==F.iam))F.iam="";if(d=="sku"&&F.variant&&!ROWS.some(r=>r.sku==v&&r.variant==F.variant))F.variant="";draw()}
-function drill(d,v){if(F[d]==v)return setDim(d,"");F[d]=v;if(d=="team")F.iam="";if(d=="sku")F.variant="";if(d=="variant"&&!F.sku){const r=ROWS.find(x=>x.variant==v);if(r)F.sku=r.sku}
- if(tab=="exec"||tab=="foc")tab=d=="team"?"team":d=="sku"||d=="variant"?"sku":tab;draw()}
-function resetF(){DIMS.forEach(([d])=>F[d]="");excRule="";draw()}
-function setTab(t){tab=t;draw();scrollTo(0,0)}
-function draw(){const S=cur();EXC_N=excOf(uni(S.B,S.D)).length;$("tabs").innerHTML=TABS.map(([k,l])=>`<button class="${tab==k?"on":""}" onclick="setTab('${k}')">${l}${k=="exc"&&EXC_N?` <span class="pill r">${EXC_N}</span>`:""}</button>`).join("");
- bar();$("app").innerHTML={exec:vExec,bd:vBD,foc:vFOC,team:vTeam,sku:vSKU,camp:vCamp,exc:vExc}[tab]()}
-/* ---------- Export Excel (ไม่มีข้อมูลส่วนบุคคลลูกค้า) ---------- */
-function exportX(){const S=cur(),U=uni(S.B,S.D),r2=n=>Math.round(n*100)/100;
- const bk=U.map(r=>({"เลขใบจอง":r.no,"วันจอง":r.date,"วันส่งมอบ":r.dlv,"สถานะ":r.status,"ทีม":r.team,"iAM":r.iam,"SKU":r.sku,"รุ่นย่อย (Model)":r.variant,"สี":r.color,"VIN":r.vin,"แคมเปญ":r.camp,"การชำระ":r.pay,"ราคาสุทธิ":r.net,"FOC":r.foc,"FOC %":r.net?r2(r.foc/r.net*100):"","จำนวนของแถม":r.items.length,"ของแถม":r.items.map(x=>x.n+(x.s?" ("+x.s+")":"")).join(" | ")}));
- const ag=(L,lab)=>L.map(x=>({[lab]:x.k,"จอง":x.b,"ส่งมอบ":x.d,"มูลค่าขาย":x.sales,"ASP":Math.round(x.asp),"FOC รวม":x.foc,"FOC/คัน":Math.round(x.avg),"Median":Math.round(x.med),"สูงสุด":x.max,"FOC %":isFinite(x.pct)?r2(x.pct*100):""}));
- const fi=[["ช่วงวันที่",(F.from||"ทั้งหมด")+" ถึง "+(F.to||"ทั้งหมด")],...DIMS.map(([d,l])=>[l,F[d]||"ทั้งหมด"]),["FOC รวมรถที่ยังไม่ส่งมอบ",F.undeliv?"ใช่":"ไม่"],["ไม่นับ FOC = 0 ในค่าเฉลี่ย",F.nozero?"ใช่":"ไม่"],["เกณฑ์ FOC/คัน",F.thr],["เกณฑ์ FOC %",F.pthr],["ส่งออกเมื่อ",new Date().toLocaleString("th-TH")]].map(([a,b])=>({"ตัวกรอง":a,"ค่า":b}));
- const name="GWM_Dashboard_"+(F.from||"all")+"_"+(F.to||"all");
- if(!window.XLSX){const h=Object.keys(bk[0]||{"เลขใบจอง":""}),csv="\ufeff"+[h.join(","),...bk.map(o=>h.map(k=>'"'+String(o[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=name+".csv";a.click();return alert("โหลดไลบรารี Excel ไม่ได้ จึงส่งออกเป็น CSV (เฉพาะรายการ Booking)")}
- const wb=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a.length?a:[{"":"ไม่มีข้อมูล"}]),n);
- add("ตัวกรอง",fi);add("Bookings",bk);add("Team",ag(agg(r=>r.team,cur(["team","iam"])),"ทีม"));add("iAM",ag(agg(r=>r.iam,cur(["iam"])),"iAM"));add("SKU",ag(agg(r=>r.sku,cur(["sku","variant"])),"SKU"));
- add("Model",ag(agg(r=>r.variant,cur(["variant"])),"รุ่นย่อย (Model)"));add("Campaign",ag(agg(r=>r.camp,cur(["camp"])),"แคมเปญ"));
- add("FOC_Items",S.P.flatMap(r=>r.items.map(x=>({"เลขใบจอง":r.no,"SKU":r.sku,"รุ่นย่อย (Model)":r.variant,"ทีม":r.team,"iAM":r.iam,"แคมเปญ":r.camp,"ของแถม":x.n,"ผู้รับผิดชอบ":x.s,"เป็นประกัน":INS_RE.test(x.n)?"ใช่":""}))));
- add("Exceptions",excOf(U).map(r=>({"เลขใบจอง":r.no,"สถานะ":r.status,"ทีม":r.team,"iAM":r.iam,"SKU":r.sku,"รุ่นย่อย (Model)":r.variant,"แคมเปญ":r.camp,"ราคาสุทธิ":r.net,"FOC":r.foc,"เหตุผล":r.why.join(" | ")})));
- XLSX.writeFile(wb,name+".xlsx")}
-function start(){const s=sesGet();if(!s){$("login").classList.remove("hidden");return}$("login").classList.add("hidden");load()}
-start();
+const SEED={"BOOKINGS": [["id", "no", "name", "vin", "status", "date", "updated_at", "updated_by", "deleted", "json"], ["b1793975312889", "BK69-0001", "", "", "", "", "", "", "1", "{\"no\": \"BK69-0001\", \"date\": \"2026-11-06\", \"name\": \"joke\", \"model\": \"TANK 300\", \"sales\": \"Dear\", \"pay\": \"เงินสด\", \"price\": 0, \"discount\": 0, \"foc\": []}"], ["b1794030132581", "BK69-0002", "", "", "", "", "", "", "1", "{\"no\": \"BK69-0002\", \"date\": \"2026-11-07\", \"name\": \"สมมุติ\", \"model\": \"HAVAL JOLION\", \"variant\": \"A\", \"sales\": \"Dear\", \"pay\": \"เงินสด\", \"price\": \"790000\", \"discount\": \"20000\", \"netPrice\": 770000, \"dlv\": \"2026-11-26\", \"foc\": []}"], ["b1794149762287", "BK69-0003", "", "", "", "", "", "", "1", "{\"no\": \"BK69-0003\", \"date\": \"2026-11-08\", \"name\": \"สมมุติ อีกแล้ว\", \"model\": \"HAVAL JOLION\", \"sales\": \"Wiganda\", \"pay\": \"เงินสด\", \"price\": \"690000\", \"discount\": \"1000\", \"foc\": []}"], ["b1794475642006", "BK69-0004", "", "", "", "", "", "", "", "{\"no\": \"BK69-0004\", \"date\": \"2026-11-06\", \"name\": \"น.ส. กุลนุช แม้นพรม\", \"model\": \"ORA5\", \"variant\": \"GWM ORA 5 BEV ULTRA\", \"sales\": \"ฐิติพงศ์ เม้ากุล\", \"pay\": \"ผ่อน/ไฟแนนซ์\", \"price\": \"739000\", \"discount\": \"20000\", \"netPrice\": 719000, \"dlv\": \"2026-11-06\", \"foc\": [{\"n\": \"ประกันภัยรถยนต์ ชั้น1 + พ.ร.บ. ( 2ปี )\", \"p\": \"\", \"s\": \"GWM\"}, {\"n\": \"Homecharger (ติดตั้งฟรีภายใน 1 ปี)\", \"p\": \"\", \"s\": \"GWM\"}, {\"n\": \"AC26ES15038 พรมปูพื้น\", \"p\": \"\", \"s\": \"GWM\"}, {\"n\": \"กรอบป้ายทะเบียน GWM 168 Kanchanaphisek\", \"p\": \"\", \"s\": \"PS\"}, {\"n\": \"ฟิล์มกรองแสง 3M CM Plus AC26ES15134F ซันรูฟ80\", \"p\": \"\", \"s\": \"GWM\"}, {\"n\": \"ฟิล์มกรองแสง 3M CM Plus AC26ES15131F รอบคัน80 บานหน้า60\", \"p\": \"\", \"s\": \"GWM\"}, {\"n\": \"กล้องติดรถยนต์ ABT Smart View รุ่น Mini Wifi Sereis 4K + Micro SD Card\", \"p\": \"\", \"s\": \"PS\"}], \"focCost\": \"4500\"}"], ["b1794747030634", "BK69-0005", "", "", "", "", "", "", "1", "{\"no\": \"BK69-0005\", \"date\": \"2026-11-15\", \"name\": \"สมชาย\", \"model\": \"TANK 300\", \"variant\": \"a\", \"sales\": \"Pilaipan\", \"pay\": \"เงินสด\", \"price\": 0, \"discount\": 0, \"netPrice\": 0, \"foc\": []}"], ["b1794790415188", "BK69-0006", "", "", "", "", "", "", "1", "{\"no\": \"BK69-0006\", \"date\": \"2026-11-16\", \"name\": \"กอบบุญ\", \"model\": \"POER\", \"sales\": \"Joke\", \"pay\": \"เงินสด\", \"price\": 0, \"discount\": 0, \"netPrice\": 0, \"foc\": []}"], ["b1795228963739", "BK69-0007", "", "", "", "", "", "", "", "{\"no\": \"BK69-0007\", \"date\": \"2026-11-12\", \"name\": \"นาย สมเกียรติ สิงห์จุ้ย\", \"model\": \"Tank 500\", \"variant\": \"GWM TANK 500 2.4T ULTRA 4WD\", \"sales\": \"กฤตณัฐ ลิ้มมาลัย\", \"pay\": \"เงินสด\", \"price\": \"1799000.00\", \"discount\": 0, \"netPrice\": 1799000, \"dlv\": \"2026-11-24\", \"foc\": [{\"n\": \"AC26ES15038 พรมปูพื้น\", \"p\": \"\", \"s\": \"GWM\"}, {\"n\": \"กรอบป้ายทะเบียน GWM 168 Kanchanaphisek\", \"p\": \"\", \"s\": \"PS\"}, {\"n\": \"ประกันภัยรถยนต์ ชั้น1 + พ.ร.บ. ( 1ปี )\", \"p\": \"\", \"s\": \"GWM\"}, {\"n\": \"ฟิล์ม \", \"p\": \"\", \"s\": \"PS\"}], \"focCost\": \"10000\"}"]], "SETTINGS": [["key", "value_json", "updated_at", "updated_by"], ["sp:SP-0001", "{\"firstName\": \"วิกานดา\", \"lastName\": \"นาคพรต\", \"displayName\": \"วิกานดา (เดียร์)\", \"team\": \"Sales\", \"position\": \"Sales Manager\"}", "", ""], ["sp:SP-0002", "{\"firstName\": \"ชาลิสา\", \"lastName\": \"แย้มนิยม\", \"displayName\": \"ชาลิสา (ปุ้ย)\", \"team\": \"Sales - Team C\", \"position\": \"iAM Leader\"}", "", ""], ["sp:SP-0003", "{\"firstName\": \"กิตติคม\", \"lastName\": \"คุณาสิริสัมพันธ์\", \"displayName\": \"กิตติคม (โบกี้)\", \"team\": \"Sales - Team A\", \"position\": \"iAM Leader\"}", "", ""], ["sp:SP-0004", "{\"firstName\": \"ธันย์ชนก\", \"lastName\": \"กกกนทา\", \"displayName\": \"ธันย์ชนก (ฝน)\", \"team\": \"Sales - Team C\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0005", "{\"firstName\": \"ศุภณัฐ\", \"lastName\": \"ฉวีวัฒนสกุล\", \"displayName\": \"ศุภณัฐ (กริช)\", \"team\": \"Sales - Team B\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0006", "{\"firstName\": \"ภาคภูมิ\", \"lastName\": \"จันทากาศ\", \"displayName\": \"ภาคภูมิ (ป้อม)\", \"team\": \"Sales - Team B\", \"position\": \"iAM Leader\"}", "", ""], ["sp:SP-0007", "{\"firstName\": \"กฤตณัฐ\", \"lastName\": \"ลิ้มมาลัย\", \"displayName\": \"กฤตณัฐ (ดิว)\", \"team\": \"Sales - Team B\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0008", "{\"firstName\": \"รัชดา\", \"lastName\": \"เทียมเมือง\", \"displayName\": \"รัชดา (ใบเฟิร์น)\", \"team\": \"Sales - Team B\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0009", "{\"firstName\": \"ฐิติพงศ์\", \"lastName\": \"เม้ากุล\", \"displayName\": \"ฐิติพงศ์ (กันต์)\", \"team\": \"Sales - Team A\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0010", "{\"firstName\": \"ศุภณัฐ\", \"lastName\": \"วชิรแสงไพโรจน์\", \"displayName\": \"ศุภณัฐ (พัดสน)\", \"team\": \"Sales - Team A\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0011", "{\"firstName\": \"สุกัญญา\", \"lastName\": \"กลิ่นธูป\", \"displayName\": \"สุกัญญา (เล็ก)\", \"team\": \"Sales - Team C\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0012", "{\"firstName\": \"ปาริชาต\", \"lastName\": \"สุวรรณกระจ่าง\", \"displayName\": \"ปาริชาต (เอ็มมี่)\", \"team\": \"Sales - Team C\", \"position\": \"iAM\"}", "", ""], ["sp:SP-0013", "{\"firstName\": \"สหัสวรรษ\", \"lastName\": \"พัวพงษ์ไพโรจน์\", \"displayName\": \"สหัสวรรษ (อาร์ท)\", \"team\": \"Sales - Team A\", \"position\": \"iAM\"}", "", ""]]};
+const BRANDS=['HAVAL','TANK','ORA','POER','WEY'],BC={HAVAL:'#f87171',TANK:'#64748b',ORA:'#fbbf24',POER:'#2dd4bf',WEY:'#818cf8','อื่น ๆ':'#cbd5e1'};
+const CONFIG={monthlyTarget:0,brand:{HAVAL:42,TANK:18,ORA:18,POER:6,WEY:4},team:{'Sales':4,'Sales - Team A':28,'Sales - Team B':28,'Sales - Team C':28},month:{},focCeiling:38000}; // แก้ค่าเริ่มต้นถาวรตรงนี้ หรือผ่านปุ่ม "ตั้งเป้า"
+let CF=JSON.parse(JSON.stringify(CONFIG));try{const x=localStorage.getItem('gwmTargets2');if(x)CF=Object.assign(CF,JSON.parse(x))}catch(e){}
+const $=i=>document.getElementById(i),num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isNaN(n)?0:n},fmt=n=>Math.round(n).toLocaleString('th-TH');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=new Date().toISOString().slice(0,10),cur=today.slice(0,7),TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const ml=m=>{const[y,mm]=m.split('-');return TH[+mm-1]+' '+((+y+543)%100)},days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5),sum=(a,f)=>a.reduce((s,b)=>s+f(b),0),pc=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const brandOf=m=>/HAVAL|H6|JOLION/.test(m)?'HAVAL':/ORA/.test(m)?'ORA':/TANK/.test(m)?'TANK':/POER/.test(m)?'POER':/WEY/.test(m)?'WEY':'อื่น ๆ';
+function normModel(m){m=(m||'').toUpperCase().replace(/\s+/g,' ').trim();if(/ORA\s?5/.test(m))return/PLUS/.test(m)?'ORA 5 PLUS':'ORA 5';if(/TANK\s?500/.test(m))return'TANK 500';if(/TANK\s?300/.test(m))return'TANK 300';if(/JOLION/.test(m))return'HAVAL JOLION';if(/H6/.test(m))return'HAVAL H6';return m||'ไม่ระบุ'}
+const skuOf=(m,v)=>{const t=((String(v||'').toUpperCase().match(/HEV|PHEV|BEV|ULTRA|PREMIUM|PRO|GT|MAX|LUXURY|SMART/g))||[]).join(' ');return t?m+' '+t:m};
+function focCat(n){n=n||'';if(/ประกัน|พ\.ร\.บ/.test(n))return'ประกันภัย + พ.ร.บ.';if(/ฟิล์ม/.test(n))return'ฟิล์มกรองแสง';if(/พรม/.test(n))return'พรมปูพื้น';if(/กล้อง/.test(n))return'กล้องติดรถยนต์';if(/กรอบป้าย/.test(n))return'กรอบป้ายทะเบียน';if(/charger/i.test(n))return'Home Charger';if(/ส่วนลด/.test(n))return'ส่วนลดเงินสด';return'อื่น ๆ'}
+let RAW=SEED,BK=[],SP={},ROSTER=[],ST={model:''},ovMode='m';
+const tgtFor=m=>{const o=CF.month[m];if(o!==undefined&&o!=='')return+o;return+CF.monthlyTarget>0?+CF.monthlyTarget:Object.values(CF.brand).reduce((a,b)=>a+(+b||0),0)};
+function process(raw){
+ SP={};ROSTER=[];(raw.SETTINGS||[]).slice(1).forEach(r=>{if(!String(r[0]).startsWith('sp:'))return;try{const p=JSON.parse(r[1]),full=((p.firstName||'')+' '+(p.lastName||'')).trim(),nick=(String(p.displayName||'').match(/\(([^)]+)\)/)||[])[1]||p.firstName,o={name:p.displayName||full,team:p.team||'ไม่ระบุทีม',pos:p.position||'-'};ROSTER.push(o);[full,p.firstName,nick,p.displayName].forEach(k=>{if(k)SP[k.trim().toLowerCase()]=o})}catch(e){}});
+ const rows=raw.BOOKINGS||[],h=rows[0]||[],ix=k=>h.indexOf(k);
+ BK=rows.slice(1).filter(r=>String(r[ix('deleted')]).trim()!=='1'&&r[ix('json')]).map(r=>{let j={};try{j=JSON.parse(r[ix('json')])}catch(e){}
+  const price=num(j.price),disc=num(j.discount),net=num(j.netPrice)||(price-disc),dlv=j.dlv||'',sp=SP[(j.sales||'').trim().toLowerCase()],foc=Array.isArray(j.foc)?j.foc:[],model=normModel(j.model);
+  const fc=num(j.focCost)||foc.reduce((s,f)=>s+num(f.p),0);
+  return{no:j.no||r[ix('no')],date:j.date||'',name:j.name||'',model,brand:brandOf(model),sku:skuOf(model,j.variant),sales:sp?sp.name:(j.sales||'-'),team:sp?sp.team:'ไม่ระบุทีม',price,disc,net,dlv,st:dlv?(dlv<=today?'ส่งมอบแล้ว':'นัดส่งมอบ'):'รอส่งมอบ',foc,fc}});
+ const u=k=>[...new Set(BK.map(b=>b[k]))].sort();
+ [['fBrand',u('brand'),'ทุก Brand'],['fSku',u('sku'),'ทุกรุ่น/SKU'],['fTeam',[...new Set([...BK.map(b=>b.team),...ROSTER.map(r=>r.team)])].sort(),'ทุกทีม'],['fSales',u('sales'),'ทุกคน']].forEach(([i,a,t])=>{const e=$(i),v=e.value;e.innerHTML=`<option value="">${t}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');if(a.includes(v))e.value=v});
+ render()}
+const D=()=>{const f=$('fFrom').value,t=$('fTo').value,br=$('fBrand').value,k=$('fSku').value,tm=$('fTeam').value,s=$('fSales').value;return BK.filter(b=>(!f||b.date>=f)&&(!t||b.date<=t)&&(!br||b.brand===br)&&(!k||b.sku===k)&&(!ST.model||b.model===ST.model)&&(!tm||b.team===tm)&&(!s||b.sales===s))};
+const DL=a=>a.filter(b=>b.st==='ส่งมอบแล้ว'),grp=(a,f)=>{const g={};a.forEach(b=>(g[f(b)]??=[]).push(b));return Object.entries(g)};
+function monthsOf(d){const a=d.flatMap(b=>[b.date.slice(0,7),b.dlv.slice(0,7)]).filter(Boolean).sort();if(!a.length)return[];const out=[];let[y,m]=a[0].split('-').map(Number);const[ye,me]=a[a.length-1].split('-').map(Number);while(y<ye||(y===ye&&m<=me)){out.push(y+'-'+String(m).padStart(2,'0'));if(++m>12){m=1;y++}}return out}
+const cnt=(a,k,m)=>a.filter(b=>b[k].slice(0,7)===m).length;
+function tbl(h,rows,at){const nu=v=>/^(<span class="pill|[\d,.\-฿%+\s]+$)/.test(String(v)),R=i=>rows.length&&nu(rows[0][i])?'r':'';return`<table><thead><tr>${h.map((x,i)=>`<th class="${R(i)}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r,k)=>`<tr ${at&&at[k]||''}>${r.map((x,i)=>`<td class="${R(i)}">${x}</td>`).join('')}</tr>`).join('')||'<tr><td class="note">ไม่มีข้อมูล</td></tr>'}</tbody></table>`}
+const pill=p=>p===null?'-':`<span class="pill ${p>=100?'p1':p>=90?'p2':'p4'}">${p.toFixed(1)}%</span>`;
+function barsHtml(rows,color){const mx=Math.max(1,...rows.map(r=>r.v));return rows.length?rows.map(r=>`<div class="bar ${r.f?'clk':''}" data-tip="${esc(r.l)}: ${esc(r.txt)}" ${r.f?`data-f="${r.f}" data-v="${esc(r.fv)}"`:''}><div class="lb" title="${esc(r.l)}">${esc(r.l)}</div><div class="t"><div style="width:${r.v/mx*100}%"><span style="flex:1;background:${r.c||color}"></span></div></div><div class="n">${r.txt}</div></div>`).join(''):'<div class="note">ไม่มีข้อมูล</div>'}
+function bars(id,rows,color){$(id).innerHTML=barsHtml(rows,color)}
+function kpis(id,a){$(id).innerHTML=a.map(x=>`<div class="kpi ${x[4]?'clk':''}" ${x[4]||''}><div class="l">${x[0]}</div><div class="v ${x[3]||''}">${x[1]}</div><div class="s">${x[2]||''}</div>${x[5]||''}</div>`).join('')}
+/* ---------- v3 soft chart helpers ---------- */
+function mono(p){if(p.length<2)return p.length?`M${p[0][0]},${p[0][1]}`:'';if(p.length<3)return'M'+p.map(q=>q.join(',')).join('L');
+ const n=p.length,m=[],t=[];for(let i=0;i<n-1;i++)m.push((p[i+1][1]-p[i][1])/(p[i+1][0]-p[i][0]));
+ t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+ for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const s=3/Math.sqrt(h);t[i]=s*a*m[i];t[i+1]=s*b*m[i]}}
+ let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<n-1;i++){const dx=(p[i+1][0]-p[i][0])/3;d+=`C${p[i][0]+dx},${p[i][1]+t[i]*dx} ${p[i+1][0]-dx},${p[i+1][1]-t[i+1]*dx} ${p[i+1][0]},${p[i+1][1]}`}return d}
+const rbar=(x,y,w,h,r)=>{if(h<=0)return'';r=Math.min(r,w/2,h);return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+function spark(v,c){if(!v||v.length<2)return'';const W=90,H=34,mx=Math.max(1,...v),p=v.map((x,i)=>[i/(v.length-1)*W,H-3-x/mx*(H-6)]),g='sg'+Math.random().toString(36).slice(2,7);
+ return`<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${c};stop-opacity:.3"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/></linearGradient></defs><path d="${mono(p)}L${W},${H}L0,${H}Z" fill="url(#${g})"/><path d="${mono(p)}" fill="none" style="stroke:${c}" stroke-width="2" stroke-linecap="round"/></svg>`}
+const progBar=p=>p===null?'':`<div class="prog"><i style="width:${Math.min(100,p)}%"></i></div>`;
+const CH={};
+function chart(id,cats,o){
+ const hid=(CH[id]&&CH[id].hid)||new Set();CH[id]={cats,o,hid};
+ const vb=(o.bars||[]).filter(x=>!hid.has(x.n)),vl=(o.lines||[]).filter(x=>!hid.has(x.n)),mob=innerWidth<640,W=mob?420:720,H=mob?300:280,L=mob?34:40,R=12,T=22,B=30,pw=W-L-R,ph=H-T-B,all=[...vb.flatMap(x=>x.v),...vl.flatMap(x=>x.v)];
+ let mx=o.stack?Math.max(1,...cats.map((_,i)=>sum(vb,x=>x.v[i]))):Math.max(1,...all);
+ const raw=mx/4,st=Math.pow(10,Math.floor(Math.log10(raw))),mm=[1,2,2.5,5,10].map(k=>k*st).find(k=>k>=raw)||raw;mx=mm*4;
+ const y=v=>T+ph-v/mx*ph,cw=pw/Math.max(1,cats.length),nb=o.stack?1:Math.max(1,vb.length),bw=Math.min(o.stack?30:22,cw*.62/nb),gap=4,ca=i=>o.click&&o.click[i]?'class="clk" '+Object.entries(o.click[i]).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' '):'';
+ const uid=id+Math.random().toString(36).slice(2,6);let defs='',s='';
+ // soft grid
+ for(let i=0;i<=4;i++){const v=mx/4*i;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${i?'stroke-dasharray="3 5"':''}/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`}
+ // hover column + combined tooltip
+ cats.forEach((c,i)=>{const cx=L+cw*i,tip=[c,...vb.map(b=>`${b.n}: ${fmt(b.v[i])}`),...vl.map(l=>`${l.n}: ${fmt(l.v[i])}`)].join('\n');
+  s+=`<rect class="hov ${o.click&&o.click[i]?'clk':''}" ${o.click&&o.click[i]?Object.entries(o.click[i]).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' '):''} x="${cx+2}" y="${T-8}" width="${cw-4}" height="${ph+8}" rx="10" data-tip="${esc(tip)}"/>`;
+  s+=`<text x="${cx+cw/2}" y="${H-8}" text-anchor="middle" ${ca(i)}>${esc(c)}</text>`});
+ vl.forEach((l,k)=>{if(!l.area)return;const pts=l.v.map((v,i)=>[L+cw*i+cw/2,y(v)]);defs+=`<linearGradient id="${uid}a${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${l.c};stop-opacity:${vb.length?.12:.25}"/><stop offset="1" style="stop-color:${l.c};stop-opacity:0"/></linearGradient>`;s+=`<path d="${mono(pts)}L${pts[pts.length-1][0]},${T+ph}L${pts[0][0]},${T+ph}Z" fill="url(#${uid}a${k})" style="pointer-events:none"/>`});
+ // bars (rounded)
+ cats.forEach((c,i)=>{const cx=L+cw*i+cw/2;
+  if(o.stack){let acc=0;const vis=vb.filter(b=>b.v[i]>0),tot=sum(vis,b=>b.v[i]);vis.forEach((b,k)=>{const v=b.v[i],h=v/mx*ph,top=k===vis.length-1,yy=y(acc+v),tip=`${b.n} · ${c}: ${fmt(v)} คัน`;
+    s+=top?`<path d="${rbar(cx-bw/2,yy,bw,h,7)}" style="fill:${b.c}" ${ca(i)} data-tip="${esc(tip)}"/>`:`<rect x="${cx-bw/2}" y="${yy+1}" width="${bw}" height="${Math.max(0,h-1)}" style="fill:${b.c}" ${ca(i)} data-tip="${esc(tip)}"/>`;acc+=v});
+   if(tot&&cats.length<=10)s+=`<text class="v" x="${cx}" y="${y(tot)-6}" text-anchor="middle">${fmt(tot)}</text>`}
+  else vb.forEach((b,k)=>{const v=b.v[i],h=v/mx*ph,x=cx-(nb*bw+(nb-1)*gap)/2+k*(bw+gap);
+   if(!defs.includes(`${uid}b${k}`))defs+=`<linearGradient id="${uid}b${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${b.c}"/><stop offset="1" style="stop-color:${b.c};stop-opacity:.55"/></linearGradient>`;
+   s+=`<path d="${rbar(x,y(v),bw,h,7)}" fill="url(#${uid}b${k})" ${ca(i)} data-tip="${esc(b.n+' · '+c+': '+fmt(v))}"/>`+(cats.length<=8&&v&&!vl.some(l=>l.label)?`<text class="v" x="${x+bw/2}" y="${y(v)-5}" text-anchor="middle">${fmt(v)}</text>`:'')})});
+ // smooth lines + soft area
+ vl.forEach((l,k)=>{const pts=l.v.map((v,i)=>[L+cw*i+cw/2,y(v)]),d=mono(pts);
+  const pl=o.partial&&!l.dash&&pts.length>2;if(pl)s+=`<path d="M${pts[pts.length-2].join(',')}L${pts[pts.length-1].join(',')}" fill="none" style="stroke:${l.c};opacity:.5" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"/>`;
+  s+=`<path d="${pl?mono(pts.slice(0,-1)):d}" fill="none" style="stroke:${l.c};pointer-events:none" stroke-width="${l.dash?2:3}" stroke-linecap="round" ${l.dash?'stroke-dasharray="2 6"':''}/>`;
+  if(!l.dash)s+=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" style="fill:var(--card);stroke:${l.c}" stroke-width="2.5" ${ca(i)} data-tip="${esc(l.n+' · '+cats[i]+': '+fmt(l.v[i]))}"/>`).join('')+(l.label&&cats.length<=8?pts.map((p,i)=>`<text class="v" x="${p[0]}" y="${p[1]-10}" text-anchor="middle" style="fill:${l.c}">${fmt(l.v[i])}</text>`).join(''):'')});
+ const lg=[...(o.bars||[]),...(o.lines||[])].map(b=>`<span class="clk" data-lg="${id}|${esc(b.n)}" title="คลิกเพื่อซ่อน/แสดง" style="${hid.has(b.n)?'opacity:.35;text-decoration:line-through':''}"><i style="background:${b.c};${b.dash?'border-radius:2px;height:3px;width:14px;vertical-align:3px':''}"></i>${esc(b.n)}</span>`).join('');
+ $(id).innerHTML=cats.length?`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs>${defs}</defs>${s}</svg><div class="lgd">${lg}</div>`:'<div class="note">ไม่มีข้อมูล</div>'}
+const PIE={};
+function donut(id,items){const prev=PIE[id];PIE[id]={items,sel:prev&&items[prev.sel]&&items[prev.sel].l===(prev.items[prev.sel]||{}).l?prev.sel:-1};drawPie(id)}
+function drawPie(id){const {items,sel}=PIE[id],t=sum(items,i=>i.v)||1,cx=160,cy=150,r=112,el=$(id);
+ if(!items.length){el.innerHTML='<div class="note">ไม่มีข้อมูล</div>';return}
+ let a0=-Math.PI/2,sl='',lb='';
+ items.forEach((it,k)=>{const fr=it.v/t,a1=a0+fr*2*Math.PI,mid=(a0+a1)/2,ex=k===sel?14:0,ox=Math.cos(mid)*ex,oy=Math.sin(mid)*ex,
+  P=a=>[cx+ox+r*Math.cos(a),cy+oy+r*Math.sin(a)],[x0,y0]=P(a0),[x1,y1]=P(a1),pct=Math.round(fr*100),
+  d=fr>=.9999?`M${cx-r},${cy}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0`:`M${cx+ox},${cy+oy}L${x0},${y0}A${r},${r} 0 ${fr>.5?1:0},1 ${x1},${y1}Z`;
+  sl+=`<path d="${d}" style="fill:${it.c};stroke:var(--card);stroke-width:2;cursor:pointer;transition:all .25s;${sel>=0&&k!==sel?'opacity:.45':''}" data-pie="${id}|${k}" data-tip="${esc(it.l)}: ${fmt(it.v)} คัน (${pct}%)"/>`;
+  if(fr>=.06){const lr=r*.64,tx=cx+ox+lr*Math.cos(mid),ty=cy+oy+lr*Math.sin(mid);
+   lb+=`<text x="${tx}" y="${ty-2}" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700;pointer-events:none">${fmt(it.v)}</text><text x="${tx}" y="${ty+14}" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600;pointer-events:none;opacity:.95">${pct}%</text>`}
+  else{const c1=[cx+ox+(r+4)*Math.cos(mid),cy+oy+(r+4)*Math.sin(mid)],c2=[cx+ox+(r+18)*Math.cos(mid),cy+oy+(r+18)*Math.sin(mid)],rt=Math.cos(mid)>=0,c3=[c2[0]+(rt?10:-10),c2[1]];
+   lb+=`<path d="M${c1}L${c2}L${c3}" fill="none" style="stroke:${it.c}" stroke-width="1.5"/><text x="${c3[0]+(rt?4:-4)}" y="${c3[1]+4}" text-anchor="${rt?'start':'end'}" style="fill:var(--ink);font-size:12px;font-weight:600">${fmt(it.v)} · ${pct}%</text>`}
+  a0=a1});
+ const s1=sel>=0?items[sel]:null;
+ el.innerHTML=`<svg viewBox="0 0 320 300" style="width:100%;max-width:340px;display:block;margin:0 auto">${sl}${lb}</svg>
+ <div class="pinfo" style="text-align:center;min-height:44px;margin:4px 0 6px">${s1?`<div style="font-weight:700;font-size:16px;color:${s1.c}">${esc(s1.l)}</div><div class="note" style="margin:2px 0 6px">${fmt(s1.v)} คัน · ${Math.round(s1.v/t*100)}% จากทั้งหมด ${fmt(t)} คัน</div>${s1.f?`<button class="btn clk" style="padding:4px 12px;font-size:12px" data-f="${s1.f}" data-v="${esc(s1.l)}">🔍 กรองทั้ง Dashboard ด้วยรุ่นนี้</button>`:''}`:`<div class="note">รวม ${fmt(t)} คันที่ส่งมอบ · แตะชิ้นพายเพื่อดูรายละเอียด</div>`}</div>
+ <div>${items.map((i,k)=>`<div class="bar" data-pie="${id}|${k}" style="cursor:pointer;grid-template-columns:14px 1fr auto;${k===sel?'background:var(--soft)':''}"><i style="width:10px;height:10px;border-radius:50%;background:${i.c}"></i><span class="lb" style="${k===sel?'font-weight:700':''}">${esc(i.l)}</span><span class="n">${fmt(i.v)} · ${Math.round(i.v/t*100)}%</span></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pie]');if(!p)return;e.stopPropagation();const[id,k]=p.dataset.pie.split('|');PIE[id].sel=PIE[id].sel===+k?-1:+k;drawPie(id)},true);
+function bullets(id,rows){const mx=Math.max(1,...rows.map(r=>Math.max(r.d,r.tg)));
+ $(id).innerHTML=rows.length?rows.map(r=>{const p=r.tg?r.d/r.tg*100:null,c=p===null?'var(--bkd)':p>=100?'var(--green)':p>=90?'var(--tgt)':'var(--red)';
+  return`<div class="bl clk" data-f="team" data-v="${esc(r.t)}" data-tip="${esc(r.t)}\nDelivery: ${r.d} คัน\nTarget: ${r.tg||'-'} คัน"><div class="hd"><b>${esc(r.t)}</b><span><b style="color:${c}">${r.d}</b> <span class="note">/ ${r.tg||'-'} คัน ${p!==null?'· '+p.toFixed(0)+'%':''}</span></span></div>
+  <div class="tr"><i style="width:${r.d/mx*100}%;background:${c}"></i>${r.tg?`<u style="left:calc(${r.tg/mx*100}% - 1px)"></u>`:''}</div></div>`}).join('')+'<div class="lgd"><span><i style="background:var(--green)"></i>ถึงเป้า</span><span><i style="background:var(--tgt)"></i>90–99%</span><span><i style="background:var(--red)"></i>ต่ำกว่า 90%</span><span><i style="background:var(--tgt);border-radius:2px;width:3px;height:12px"></i>เส้นเป้า</span></div>':'<div class="note">ไม่มีข้อมูล</div>'}
+const PAL=['#f87171','#818cf8','#fbbf24','#2dd4bf','#64748b','#f472b6','#cbd5e1'];
+function render(){
+ chips();
+ const d=D(),dl=DL(d),ms=monthsOf(d),mf=ms.filter(m=>m<cur),mc=mf.length?mf:ms.filter(m=>m<=cur),tgt=sum(mc,tgtFor),nm=Math.max(1,mc.length),conv=pc(dl.length,d.length),ach=tgt?pc(dl.length,tgt):null;
+ // Overview
+ const msp=ms.filter(m=>m<=cur);kpis('ovK',[['Booking สะสม',fmt(d.length),'เฉลี่ย '+fmt(d.length/nm)+' คัน/เดือน','','',spark(msp.map(m=>cnt(d,'date',m)),'#6366f1')],['Delivery สะสม',fmt(dl.length),tgt?'Target '+fmt(tgt)+' คัน':'ยังไม่ตั้งเป้า · กด “ตั้งเป้า”','d','',spark(msp.map(m=>cnt(dl,'dlv',m)),'#0d9488')],['Achievement vs Target',ach===null?'-':ach+'%',ach===null?'':(tgt>dl.length?'ขาดอีก '+fmt(tgt-dl.length)+' คัน':'เกินเป้า '+fmt(dl.length-tgt)+' คัน'),'a','',progBar(ach)],['Booking → Delivery',conv+'%','Booking ค้างส่งมอบ '+fmt(d.length-dl.length)+' คัน','g','','<div class="prog"><i style="width:'+Math.min(100,conv)+'%;background:linear-gradient(90deg,#10b981,#34d399)"></i></div>']]);
+ const bm=BRANDS.concat('อื่น ๆ').map(n=>{const v=d.filter(b=>b.brand===n),x=DL(v),t=(+CF.brand[n]||0)*mc.length;return{n,b:v.length,d:x.length,t,a:t?pc(x.length,t):null}}).filter(r=>r.b);
+ const low=bm.filter(r=>r.a!==null).sort((a,b)=>a.a-b.a)[0],top=[...bm].sort((a,b)=>b.d-a.d)[0];
+ $('ovI').textContent=d.length?`ข้อสังเกต: ${top?top.n+' เป็นแบรนด์หลัก '+pc(top.d,dl.length)+'% ของ Delivery':''}${low?' · '+low.n+' ต่ำสุดที่ '+low.a+'% ของเป้า':''}${CF.focCeiling&&dl.length?' · FOC เฉลี่ย '+fmt(sum(dl,b=>b.fc)/dl.length)+' บาท/คัน':''}`:'ยังไม่มีข้อมูลในช่วงที่เลือก';
+ if(ovMode==='c'){const mm=ms.filter(m=>m<=cur),cum=a=>{let q=0;return a.map(x=>q+=x)};chart('ovC',mm.map(ml),{click:mm.map(m=>({mk:m})),lines:[{n:'Booking สะสม',c:'var(--bkd)',area:1,v:cum(mm.map(m=>cnt(d,'date',m)))},{n:'Delivery สะสม',c:'var(--dlv)',area:1,v:cum(mm.map(m=>cnt(dl,'dlv',m)))}].concat(mm.some(tgtFor)?[{n:'Target สะสม',c:'var(--tgt)',dash:1,v:cum(mm.map(tgtFor))}]:[])})}else chart('ovC',ms.map(ml),{click:ms.map(m=>({mk:m})),bars:[{n:'Booking',c:'var(--bk)',v:ms.map(m=>cnt(d,'date',m))}],partial:ms[ms.length-1]===cur,lines:[{n:'Delivery',c:'var(--dlv)',area:1,label:1,v:ms.map(m=>cnt(dl,'dlv',m))}].concat(tgtLine(ms))});
+ donut('ovD',grp(dl,b=>b.model).sort((a,b)=>b[1].length-a[1].length).map(([l,v],i)=>({l,v:v.length,c:PAL[i%PAL.length],f:'model'})));
+ $('ovT').innerHTML=tbl(['เดือน','Booking','Delivery','นัดส่งมอบ','Target','% Ach.','ส่วนต่าง'],ms.map(m=>{const t=tgtFor(m),x=cnt(dl,'dlv',m);return[ml(m),cnt(d,'date',m),x,d.filter(b=>b.st==='นัดส่งมอบ'&&b.dlv.slice(0,7)===m).length,t||'-',t?(m<cur?pill(pc(x,t)):'<span class="note">เดือนปัจจุบัน</span>'):'-',t?x-t:'-']}),ms.map(m=>'class="clk" data-mk="'+m+'"'));
+ // Brand
+ const bl=BRANDS.concat('อื่น ๆ').filter(n=>d.some(b=>b.brand===n)||(+CF.brand[n]||0)),tot=dl.length||1;
+ kpis('brK',bl.slice(0,4).map(n=>{const r=bm.find(x=>x.n===n)||{d:0,a:null};return[n+' · Delivery',fmt(r.d),(r.a!==null?r.a+'% ของ Target · ':'')+'สัดส่วน '+Math.round(r.d/tot*100)+'%',r.a!==null&&r.a<90?'r':'','data-f="brand" data-v="'+n+'"']}));
+ $('brI').textContent=top?`ข้อสังเกต: ${top.n} เป็นแบรนด์หลัก ${pc(top.d,dl.length)}% ของ Delivery`+(low?` · ${low.n} ต่ำสุดที่ ${low.a}% และอัตราแปลง Booking เป็น Delivery ${pc(low.d,low.b)}%`:''):'';
+ chart('brC',ms.map(ml),{stack:1,click:ms.map(m=>({mk:m})),bars:bl.map(n=>({n,c:BC[n]||'#c3c8d0',v:ms.map(m=>cnt(DL(d.filter(b=>b.brand===n)),'dlv',m))}))});
+ $('brT').innerHTML=tbl(['Brand','Target','Booking','Delivery','% Ach.','Conv.'],bm.map(r=>[r.n,r.t||'-',r.b,r.d,pill(r.a),pc(r.d,r.b)+'%']).concat([['รวม',tgt||'-',d.length,dl.length,pill(ach),conv+'%']]),bm.map(r=>'class="clk" data-f="brand" data-v="'+r.n+'"').concat('data-fix'));
+ // SKU
+ const sk=grp(d,b=>b.sku).map(([l,v])=>({l,b:v.length,d:DL(v).length,br:v[0].brand})).sort((a,b)=>b.d-a.d||b.b-a.b),lowc=[...sk].filter(r=>r.b).sort((a,b)=>a.d/a.b-b.d/b.b)[0];
+ kpis('skK',[['จำนวน SKU',sk.length+' SKU','จาก '+new Set(d.map(b=>b.brand)).size+' แบรนด์'],['SKU อันดับ 1',sk[0]?sk[0].l:'-',sk[0]?'Delivery '+sk[0].d+' คัน · '+pc(sk[0].d,dl.length)+'%':''],['Top 3 SKU รวม',pc(sum(sk.slice(0,3),r=>r.d),dl.length)+'%',sum(sk.slice(0,3),r=>r.d)+' คัน จาก '+dl.length],['Conversion ต่ำสุด',lowc?lowc.l:'-',lowc?pc(lowc.d,lowc.b)+'% · ค้างส่งมอบ '+(lowc.b-lowc.d)+' คัน':'','r']]);
+ bars('skB',sk.map(r=>({l:r.l,v:r.d,c:BC[r.br],txt:r.d+' คัน',f:'sku',fv:r.l})),'var(--red)');
+ $('skT').innerHTML=tbl(['SKU','Brand','Booking','Delivery','Share','Conv.'],sk.map(r=>[r.l,r.br,r.b,r.d,pc(r.d,dl.length)+'%',pc(r.d,r.b)+'%']),sk.map(r=>'class="clk" data-f="sku" data-v="'+esc(r.l)+'"'));
+ // Team
+ const tn=[...new Set([...ROSTER.map(r=>r.team),...d.map(b=>b.team)])],tr=tn.map(t=>{const v=d.filter(b=>b.team===t),x=DL(v),tg=(+CF.team[t]||0)*mc.length;return{t,b:v.length,d:x.length,tg,a:tg?pc(x.length,tg):null,hc:ROSTER.filter(r=>r.team===t).length}}).sort((a,b)=>b.d-a.d||b.b-a.b);
+ kpis('tmK',[['ทีมขาย',tn.length,ROSTER.length+' ที่ปรึกษา'],['ทีมอันดับ 1',tr[0]&&tr[0].d?tr[0].t:'-',tr[0]?tr[0].d+' คัน':''],['Delivery/ที่ปรึกษา',(dl.length/Math.max(1,ROSTER.length)).toFixed(1),'เฉลี่ยทั้งโชว์รูม'],['ยังไม่มี Booking',ROSTER.filter(r=>!d.some(b=>b.sales===r.name)).length,'คน ในช่วงที่เลือก','r']]);
+ bullets('tmC',tr);
+ $('tmT').innerHTML=tbl(['ทีม','คน','Booking','Delivery','% Ach.','Conv.'],tr.map(r=>[esc(r.t),r.hc,r.b,r.d,pill(r.a),pc(r.d,r.b)+'%']),tr.map(r=>'class="clk" data-f="team" data-v="'+esc(r.t)+'"'));
+ const sc=grp(d,b=>b.sales).map(([n,v])=>({n,b:v.length,d:DL(v).length})).sort((a,b)=>b.d-a.d||b.b-a.b).slice(0,5);
+ $('tmTop').innerHTML=sc.map((r,i)=>`<div class="clk" data-f="sales" data-v="${esc(r.n)}">#${i+1} ${esc(r.n)}<b>${r.d} คัน</b><span class="note">Booking ${r.b} · Conv. ${pc(r.d,r.b)}%</span></div>`).join('')||'<div class="note">ไม่มีข้อมูล</div>';
+ // FOC
+ const fv=sum(dl,b=>b.fc),avgF=dl.length?fv/dl.length:0,ce=+CF.focCeiling||0,pm=ms.filter(m=>cnt(dl,'dlv',m)),fm=pm.map(m=>{const x=dl.filter(b=>b.dlv.slice(0,7)===m);return sum(x,b=>b.fc)/x.length}),over=ce?fm.filter(v=>v>ce).length:0,avgP=dl.length?sum(dl,b=>b.price)/dl.length:0,items=dl.flatMap(b=>b.foc.map(f=>({...f,c:focCat(f.n)})));
+ kpis('fcK',[['FOC รวม',fv?fmt(fv/1e6*100)/100+' ล้านบาท':'ยังไม่มีมูลค่า','จาก '+dl.length+' คันที่ส่งมอบ'],['FOC เฉลี่ยต่อคัน',fv?fmt(avgF)+' บาท':'-',ce?'เพดาน '+fmt(ce)+' บาท/คัน':'ยังไม่ตั้งเพดาน','a'],['FOC ต่อราคาขายเฉลี่ย',avgP&&fv?(avgF/avgP*100).toFixed(1)+'%':'-','ราคาขายเฉลี่ย '+(avgP?fmt(avgP)+' บาท':'-')],['เดือนที่เกินเพดาน',ce?over+' / '+pm.length+' เดือน':'-','','r']]);
+ $('fcI').textContent=fv?(ce&&over?`ข้อสังเกต: FOC/คัน เกินเพดาน ${fmt(ce)} บาท ใน ${over} จาก ${pm.length} เดือน`:'FOC/คัน อยู่ในเพดานทุกเดือน'):'ข้อสังเกต: ในข้อมูลยังไม่มีมูลค่า FOC (ช่อง focCost / ราคาในรายการ FOC) กราฟต้นทุนจึงยังว่าง แสดงจำนวนรายการแทน';
+ chart('fcC',pm.map(ml),{bars:[],lines:[{n:'FOC/คัน จริง',c:'var(--bkd)',area:1,label:1,v:fm}].concat(ce?[{n:'เพดาน',c:'var(--tgt)',dash:1,v:pm.map(()=>ce)}]:[])});
+ const byV=fv>0;$('fcH').textContent=byV?'FOC แยกตามประเภท (บาท)':'FOC แยกตามประเภท (จำนวนรายการ)';
+ bars('fcB',grp(items,f=>f.c).map(([l,v])=>({l,v:byV?sum(v,f=>num(f.p)):v.length,txt:byV?fmt(sum(v,f=>num(f.p))):v.length+' รายการ'})).sort((a,b)=>b.v-a.v),'var(--red)');
+ $('fcN').textContent=byV?'':'ใส่ราคาต้นทุนต่อรายการ (p) หรือ focCost ในระบบจอง แล้วมูลค่าจะแสดงอัตโนมัติ';
+ // list
+ const q=[...d.filter(b=>b.st==='นัดส่งมอบ')].sort((a,b)=>a.dlv.localeCompare(b.dlv));
+ $('lsQ').innerHTML=tbl(['นัดส่งมอบ','เลขที่จอง','ลูกค้า','รุ่น','เซลส์','อีก (วัน)'],q.map(b=>[b.dlv,esc(b.no),esc(b.name),b.model,esc(b.sales),days(today,b.dlv)]),q.map(b=>'class="clk" data-no="'+esc(b.no)+'"'));
+ const rs=[...d].sort((a,b)=>b.date.localeCompare(a.date));$('cnt').textContent=rs.length+' รายการ';
+ $('lsT').innerHTML=tbl(['เลขที่จอง','วันที่จอง','ลูกค้า','SKU','เซลส์','ทีม','ยอดสุทธิ','นัดส่งมอบ','สถานะ'],rs.map(b=>[esc(b.no),b.date,esc(b.name),b.sku,esc(b.sales),esc(b.team),fmt(b.net),b.dlv||'-',b.st]),rs.map(b=>'class="clk" data-no="'+esc(b.no)+'"'))}
+const tgtLine=ms=>{const v=ms.map(tgtFor);return v.some(x=>x)?[{n:'Target (Delivery)',c:'var(--tgt)',dash:1,v}]:[]};
+/* ---------- interaction ---------- */
+const FID={brand:'fBrand',sku:'fSku',team:'fTeam',sales:'fSales'};
+function chips(){const L=Object.entries({fBrand:'Brand',fSku:'SKU',fTeam:'ทีม',fSales:'ที่ปรึกษา'}).filter(([i])=>$(i).value).map(([i,l])=>[i,l+': '+$(i).value]);if(ST.model)L.push(['model','รุ่น: '+ST.model]);if($('fFrom').value||$('fTo').value)L.push(['date','จองวันที่: '+($('fFrom').value||'…')+' ถึง '+($('fTo').value||'…')]);
+ $('chips').innerHTML=L.length?L.map(([k,t])=>`<span class="chip" data-x="${k}">${esc(t)} ✕</span>`).join('')+'<span class="chip all" data-x="all">ล้างทั้งหมด</span>':'<span class="note" style="margin:0">คลิกกราฟ ตาราง หรือการ์ด เพื่อกรองทุกหน้า · คลิกชื่อเดือนเพื่อดูรายละเอียด · คลิกคำอธิบายกราฟเพื่อซ่อน/แสดง · คลิกหัวตารางเพื่อเรียง</span>'}
+function setF(f,v){if(f==='model')ST.model=ST.model===v?'':v;else{const e=$(FID[f]);e.value=e.value===v?'':v}render()}
+function openD(h){$('dlgB').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()}
+function openMonth(mk){const d=D(),dl=DL(d),bk=d.filter(b=>b.date.slice(0,7)===mk),dm=dl.filter(b=>b.dlv.slice(0,7)===mk),sc=d.filter(b=>b.st==='นัดส่งมอบ'&&b.dlv.slice(0,7)===mk),t=tgtFor(mk),fc=dm.length?sum(dm,b=>b.fc)/dm.length:0;
+ const br=BRANDS.concat('อื่น ๆ').map(n=>({l:n,v:dm.filter(b=>b.brand===n).length,c:BC[n]})).filter(r=>r.v).map(r=>({...r,txt:r.v+' คัน'})),top=grp(dm,b=>b.sales).map(([n,v])=>[n,v.length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const k=(l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>`;
+ openD(`<h3 style="margin:0 0 10px">${ml(mk)} · รายละเอียดเดือน</h3><div class="kpis">${k('Booking',bk.length,'฿'+fmt(sum(bk,b=>b.net)))}${k('Delivery',dm.length,t?'เป้า '+t+' · '+pc(dm.length,t)+'%':'ยังไม่ตั้งเป้า')}${k('นัดส่งมอบ',sc.length,'ยังไม่ถึงวันส่ง')}${k('FOC เฉลี่ย/คัน',fc?fmt(fc)+' บาท':'-',CF.focCeiling&&fc?(fc>CF.focCeiling?'เกินเพดาน':'ในเพดาน'):'')}</div>
+ <h3>Delivery ตาม Brand</h3>${barsHtml(br,'var(--red)')}<h3 style="margin-top:12px">Top ที่ปรึกษา (Delivery)</h3><p class="hint">${top.map(([n,v])=>esc(n)+' '+v).join(' · ')||'-'}</p>
+ <h3>รถที่ส่งมอบในเดือนนี้ (${dm.length})</h3><div class="tw" style="max-height:240px">${tbl(['เลขที่จอง','ลูกค้า','SKU','เซลส์','วันส่งมอบ'],dm.sort((a,b)=>a.dlv.localeCompare(b.dlv)).map(b=>[esc(b.no),esc(b.name),b.sku,esc(b.sales),b.dlv]),dm.map(b=>'class="clk" data-no="'+esc(b.no)+'"'))}</div>`)}
+function openBooking(no){const b=BK.find(x=>x.no===no);if(!b)return;const r=(a,v)=>`<dt>${a}</dt><dd>${v}</dd>`;
+ openD(`<h3 style="margin:0 0 10px">${esc(b.no)} · ${esc(b.name)}</h3><dl class="kv">${r('SKU',b.sku)}${r('ที่ปรึกษา / ทีม',esc(b.sales)+' · '+esc(b.team))}${r('วันที่จอง',b.date)}${r('นัดส่งมอบ',b.dlv||'-')}${r('สถานะ',b.st)}${r('ราคา',fmt(b.price)+' บาท')}${r('ส่วนลด',fmt(b.disc)+' บาท')}${r('ยอดสุทธิ',fmt(b.net)+' บาท')}${r('FOC ('+b.foc.length+' รายการ)',b.foc.map(f=>esc(f.n)+(num(f.p)?' · '+fmt(num(f.p))+' บาท':'')+(f.s?' ('+esc(f.s)+')':'')).join('<br>')||'-')}${r('FOC รวม',b.fc?fmt(b.fc)+' บาท':'-')}</dl>`)}
+function sortTh(th){const tb=th.closest('table'),i=[...th.parentNode.children].indexOf(th),dir=th.dataset.dir==='asc'?'desc':'asc';tb.querySelectorAll('th').forEach(x=>delete x.dataset.dir);th.dataset.dir=dir;const body=tb.tBodies[0],rows=[...body.rows].filter(r=>r.cells.length>i),fx=rows.filter(r=>r.hasAttribute('data-fix')),rs=rows.filter(r=>!r.hasAttribute('data-fix')),v=r=>{const t=r.cells[i].textContent.replace(/[,%\s]/g,'');return t===''||isNaN(t)?r.cells[i].textContent:parseFloat(t)};
+ rs.sort((a,b)=>{const x=v(a),y=v(b),c=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'th');return dir==='asc'?c:-c});rs.concat(fx).forEach(r=>body.appendChild(r))}
+document.addEventListener('click',e=>{const T=e.target.closest('[data-x],[data-pre],[data-lg],[data-sg],[data-mk],[data-no],[data-f],th');if(!T)return;const D_=T.dataset;
+ if(D_.x){if(D_.x==='all'){Object.values(FID).forEach(i=>$(i).value='');$('fFrom').value=$('fTo').value='';ST.model=''}else if(D_.x==='date')$('fFrom').value=$('fTo').value='';else if(D_.x==='model')ST.model='';else $(D_.x).value='';render()}
+ else if(D_.pre){if(D_.pre==='all')$('fFrom').value=$('fTo').value='';else{const n=+D_.pre.slice(1),t=new Date(today+'T00:00:00Z');$('fFrom').value=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()-n,1)).toISOString().slice(0,10);$('fTo').value=''}render()}
+ else if(D_.lg){const[id,n]=D_.lg.split('|'),h=CH[id].hid;h.has(n)?h.delete(n):h.add(n);chart(id,CH[id].cats,CH[id].o)}
+ else if(D_.sg){ovMode=D_.sg;document.querySelectorAll('#ovSeg button').forEach(b=>b.classList.toggle('on',b===T));render()}
+ else if(D_.mk)openMonth(D_.mk);else if(D_.no)openBooking(D_.no);else if(D_.f)setF(D_.f,D_.v);else if(T.tagName==='TH')sortTh(T)});
+const tipEl=$('tip');document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tipEl.style.display='none';return}tipEl.textContent=t.dataset.tip;tipEl.style.display='block';tipEl.style.left=Math.max(4,Math.min(innerWidth-tipEl.offsetWidth-8,e.clientX+12))+'px';tipEl.style.top=(e.clientY+14)+'px'});
+$('dlgX').onclick=()=>$('dlg').close();['dlg','cfg'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target===$(i))$(i).close()}));
+/* ---------- config ---------- */
+const teams=()=>[...new Set([...ROSTER.map(r=>r.team),...BK.map(b=>b.team)])].sort();
+function cfgList(){$('cList').innerHTML=Object.keys(CF.month).sort().map(m=>`<span data-m="${m}" title="คลิกเพื่อลบ">${ml(m)}: ${CF.month[m]} ✕</span>`).join('')||'<span style="border:0;cursor:default;color:var(--mute)">ยังไม่มีเป้าเฉพาะเดือน</span>'}
+$('cfgBtn').onclick=()=>{$('cTot').value=CF.monthlyTarget||0;$('cFoc').value=CF.focCeiling||0;$('cBr').innerHTML=BRANDS.map(n=>`<div><label class="f">${n}</label><input type="number" min="0" data-b="${n}" value="${CF.brand[n]||0}"></div>`).join('');$('cTm').innerHTML=teams().map(n=>`<div><label class="f">${esc(n)}</label><input type="number" min="0" data-t="${esc(n)}" value="${CF.team[n]||0}"></div>`).join('');cfgList();$('cfg').showModal()};
+$('cX').onclick=()=>$('cfg').close();$('cAdd').onclick=()=>{const m=$('cM').value,v=$('cMV').value;if(m&&v!=='')CF.month[m]=+v;cfgList()};
+$('cList').onclick=e=>{const m=e.target.dataset.m;if(m){delete CF.month[m];cfgList()}};
+$('cReset').onclick=()=>{CF={monthlyTarget:0,brand:{},team:{},month:{},focCeiling:0};$('cfgBtn').onclick()};
+$('cOk').onclick=()=>{CF.monthlyTarget=+$('cTot').value||0;CF.focCeiling=+$('cFoc').value||0;document.querySelectorAll('#cBr input').forEach(i=>CF.brand[i.dataset.b]=+i.value||0);document.querySelectorAll('#cTm input').forEach(i=>CF.team[i.dataset.t]=+i.value||0);try{localStorage.setItem('gwmTargets2',JSON.stringify(CF))}catch(e){}$('cfg').close();render()};
+['fFrom','fTo','fBrand','fSku','fTeam','fSales'].forEach(i=>$(i).addEventListener('change',render));
+$('nav').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id===t))});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(typeof XLSX==='undefined'){alert('โหลดไลบรารี Excel ไม่ได้ ตรวจสอบอินเทอร์เน็ต');return}
+ const rd=new FileReader();rd.onload=ev=>{const wb=XLSX.read(ev.target.result,{type:'array'}),o={};['BOOKINGS','SETTINGS'].forEach(s=>{if(wb.Sheets[s])o[s]=XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,defval:'',raw:false})});RAW=o;$('src').textContent=f.name;process(RAW)};rd.readAsArrayBuffer(f)});
+/* ---------- Mockup generator: 6 เดือนล่าสุด ใช้รายชื่อทีมขายจริงจากไฟล์ + รุ่น/FOC ตามระบบจอง ---------- */
+function genMock(){
+ let a=20261203;const R=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=(x,y)=>x+Math.floor(R()*(y-x+1)),pick=(arr,w)=>{let r=R()*(w?w.reduce((p,q)=>p+q,0):arr.length),i=0;if(w){while(r>=w[i]){r-=w[i];i++}}else i=Math.floor(r);return arr[i]};
+ const sp=SEED.SETTINGS.slice(1).filter(r=>String(r[0]).startsWith('sp:')).map(r=>JSON.parse(r[1])).map(p=>({n:p.displayName||(p.firstName+' '+p.lastName),w:/Manager/.test(p.position||'')?.3:.6+R()*.9}));
+ const iso=d=>d.toISOString().slice(0,10),td=new Date(today+'T00:00:00Z'),add=(d,n)=>new Date(d.getTime()+n*864e5);
+ const SK=[['HAVAL H6','GWM HAVAL H6 HEV ULTRA 4WD',1049000,17],['HAVAL H6','GWM HAVAL H6 HEV PREMIUM',989000,14],['HAVAL JOLION','GWM HAVAL JOLION HEV ULTRA',829000,13],['HAVAL JOLION','GWM HAVAL JOLION HEV PREMIUM',769000,10],['TANK 300','GWM TANK 300 HEV ULTRA',1259000,12],['TANK 500','GWM TANK 500 2.4T ULTRA 4WD',1799000,6],['ORA 5','GWM ORA 5 BEV PRO',759000,8],['ORA 5','GWM ORA 5 BEV ULTRA',849000,9],['POER','GWM POER 4WD',899000,7],['WEY','GWM WEY 07 ULTRA',1499000,4]];
+ const FN=['สมชาย','วิชัย','ประเสริฐ','อรุณี','กมลชนก','ธนากร','พิมพ์ลดา','ณัฐพล','สุรีย์พร','ชัยวัฒน์','มนัสนันท์','ภูริพัฒน์','ปรียานุช','เอกชัย','วรรณา','กิตติศักดิ์','ศิริพร','อนุชา','จิราภรณ์','ธีรภัทร'],LN=['สุขใจ','แสงทอง','ใจดี','ศรีสุข','พงษ์พันธ์','มั่นคง','วงศ์สวัสดิ์','เจริญผล','บุญมา','รักษ์ไทย','ทองดี','พูนสิน'];
+ const FC=[['ประกันภัยรถยนต์ ชั้น1 + พ.ร.บ. ( 1ปี )',22000,'GWM',.9],['Homecharger (ติดตั้งฟรีภายใน 1 ปี)',15000,'GWM',.3],['AC26ES15038 พรมปูพื้น',3500,'GWM',.85],['กรอบป้ายทะเบียน GWM 168 Kanchanaphisek',800,'PS',.9],['ฟิล์มกรองแสง 3M CM Plus รอบคัน80 บานหน้า60',11000,'PS',.6],['กล้องติดรถยนต์ ABT Smart View 4K + Micro SD Card',6000,'PS',.5],['ส่วนลดเงินสด',10000,'PS',.35]];
+ const DEL=[78,84,90,96,92,104],cm=new Date(Date.UTC(td.getUTCFullYear(),td.getUTCMonth(),1)),start=new Date(Date.UTC(td.getUTCFullYear(),td.getUTCMonth()-6,1)),rows=[['id','no','name','vin','status','date','updated_at','updated_by','deleted','json']];let n=0;
+ const mk=(book,dlv,mi)=>{const m=pick(SK,SK.map(x=>x[3])),s=pick(sp,sp.map(x=>x.w)),price=Math.round(m[2]*(0.97+R()*.06)/1000)*1000,disc=R()<.7?ri(0,12)*5000:0,f=0.88+mi*.045,foc=FC.filter(x=>R()<x[3]).map(x=>({n:x[0],p:Math.round(x[1]*f*(0.9+R()*.2)/100)*100,s:x[2]}));
+  n++;const no='BK69-'+String(100+n).padStart(4,'0'),j={no,date:book,name:pick(FN)+' '+pick(LN),model:m[0],variant:m[1],sales:s.n,pay:R()<.55?'ผ่อน/ไฟแนนซ์':'เงินสด',price,discount:disc,netPrice:price-disc,dlv:dlv||'',foc,focCost:foc.reduce((q,x)=>q+x.p,0)};
+  rows.push(['m'+n,no,j.name,'','',book,'','','',JSON.stringify(j)])};
+ for(let mi=0;mi<6;mi++){const ms=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+mi,1)),dim=new Date(Date.UTC(ms.getUTCFullYear(),ms.getUTCMonth()+1,0)).getUTCDate();
+  for(let k=0;k<DEL[mi]+ri(-4,4);k++){const dl=add(ms,ri(0,dim-1));if(dl>=td)continue;const lag=ri(5,42);let bk=add(dl,-lag);if(bk<start)bk=add(dl,-ri(0,Math.min(7,Math.max(0,Math.round((dl-start)/864e5)))));mk(iso(bk),iso(dl),mi)}}
+ for(let k=0;k<80;k++){const bk=add(td,-ri(1,40));if(bk<start)continue;mk(iso(bk),R()<.55?iso(add(td,ri(1,26))):'',5)}
+ return{BOOKINGS:rows,SETTINGS:SEED.SETTINGS}}
+let useMock=true;const MOCKTXT='Mockup 6 เดือน';
+$('mockBtn').onclick=()=>{useMock=!useMock;$('mockBtn').textContent=useMock?'ข้อมูลจริงในไฟล์':'ดู Mockup';$('src').textContent=useMock?MOCKTXT:'ข้อมูลจริง';RAW=useMock?genMock():SEED;process(RAW)};
+$('src').textContent=MOCKTXT;RAW=genMock();process(RAW);
+let _mb=innerWidth<640;addEventListener('resize',()=>{const m=innerWidth<640;if(m!==_mb){_mb=m;render()}});
 </script></body></html>
